@@ -1,9 +1,10 @@
 import { createBrowserRouter } from "react-router-dom";
+import Landing from "./pages/Landing";
 
 const routes = [
   {
     path: "/",
-    element: <div>Home</div>,
+    element: <Landing/>,
   },
 ]
 
