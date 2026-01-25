@@ -3,6 +3,16 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {  
+    "dev": "vite",  
+    "lint": "eslint src",  
+    "preview": "vite preview",  
+    "storybook": "storybook dev -p 6006",  
+    "build": "tsc -b && bun run lint && vite build",  
+    "build-resume": "tsx scripts/build-resume.ts",  
+    "build-storybook": "storybook build"  
+  },  
+  "packageManager": "bun@latest",
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@storybook/addon-a11y": "^10.2.0",
