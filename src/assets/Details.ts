@@ -7,10 +7,8 @@ const Details = {
   title: "Software engineer",
   biography:
     "Full-stack web developer blending **design** intuition with **technical** precision. From smooth **interfaces** to well-architected **APIs**, I love turning ideas into **tools people actually enjoy using**. I am active on GitHub, curious about new frameworks, and always chasing that sweet spot where **code meets creativity**.",
-  education: [
-  ],
-  experience: [
-  ],
+  education: [],
+  experience: [],
   languages: [
     {
       name: "Hindi",
@@ -22,10 +20,13 @@ const Details = {
       level: "Fluent",
       native: false,
     },
+    {
+      name: "Japanese",
+      level: "Anime-level",
+      native: false,
+    },
   ],
-  contact: {
-    
-  },
+  contact: {},
 };
 
 export default Details;
