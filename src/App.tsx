@@ -1,0 +1,409 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Globe from "@/components/Globe";
+import Cover from "@/components/Cover";
+import CommandMenu, { type Command } from "@/components/CommandMenu";
+import { education, experience, lab, languages, profile, projects, skills, stats } from "@/data/profile";
+import type { Article } from "@/lib/feed";
+
+const SECTIONS = [
+  { id: "work", label: "Work" },
+  { id: "writing", label: "Writing" },
+  { id: "career", label: "Career" },
+  { id: "contact", label: "Contact" },
+];
+
+const SOCIALS = [
+  { label: "GitHub", href: profile.links.github },
+  { label: "LinkedIn", href: profile.links.linkedin },
+  { label: "X", href: profile.links.x },
+  { label: "Blog", href: profile.links.blog },
+];
+
+function useClock(timeZone: string) {
+  const fmt = useMemo(
+    () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone, hour12: false }),
+    [timeZone],
+  );
+  const [now, setNow] = useState(() => fmt.format(new Date()));
+  useEffect(() => {
+    const id = setInterval(() => setNow(fmt.format(new Date())), 15_000);
+    return () => clearInterval(id);
+  }, [fmt]);
+  return now;
+}
+
+function useArticles() {
+  const [articles, setArticles] = useState<Article[] | null>(null);
+  useEffect(() => {
+    fetch("/api/articles")
+      .then((r) => (r.ok ? (r.json() as Promise<Article[]>) : []))
+      .then(setArticles)
+      .catch(() => setArticles([]));
+  }, []);
+  return articles;
+}
+
+type Theme = "light" | "dark";
+function useTheme() {
+  const [theme, setTheme] = useState<Theme>(() =>
+    (document.documentElement.dataset.theme as Theme) ??
+    (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"),
+  );
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+  const toggle = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+  return [theme, toggle] as const;
+}
+
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+const open = (href: string) => window.open(href, "_blank", "noopener");
+
+const Arrow = () => (
+  <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
+
+export default function App() {
+  const clock = useClock(profile.timeZone);
+  const articles = useArticles();
+  const [theme, toggleTheme] = useTheme();
+  const [menu, setMenu] = useState(false);
+
+  // Content renders client-side, so honour a #section link once it exists.
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMenu((m) => !m);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const commands: Command[] = useMemo(
+    () => [
+      ...SECTIONS.map((s) => ({ id: `s-${s.id}`, group: "Go to", label: s.label, run: () => go(s.id) })),
+      ...projects.map((p) => ({
+        id: `p-${p.slug}`,
+        group: "Projects",
+        label: p.title,
+        hint: p.tagline,
+        run: () => open(p.live ?? p.code ?? profile.links.github),
+      })),
+      ...(articles ?? []).map((a) => ({
+        id: `a-${a.url}`,
+        group: "Writing",
+        label: a.title,
+        hint: formatDate(a.date),
+        run: () => open(a.url),
+      })),
+      { id: "l-email", group: "Links", label: "Email me", hint: profile.email, run: () => (location.href = `mailto:${profile.email}`) },
+      ...SOCIALS.map((s) => ({ id: `l-${s.label}`, group: "Links", label: s.label, run: () => open(s.href) })),
+      { id: "t-theme", group: "Settings", label: `Switch to ${theme === "dark" ? "light" : "dark"} theme`, run: toggleTheme },
+    ],
+    [articles, theme, toggleTheme],
+  );
+
+  const featured = projects.filter((p) => p.featured);
+  const more = projects.filter((p) => !p.featured);
+
+  return (
+    <>
+      <a className="skip" href="#work">
+        Skip to work
+      </a>
+      <header className="topbar">
+        <a href="#top" className="mark" aria-label={`${profile.first} ${profile.last}, home`}>
+          pt<span>.</span>
+        </a>
+        <nav aria-label="Sections">
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`}>
+              {s.label}
+            </a>
+          ))}
+        </nav>
+        <div className="topbar-actions">
+          <button className="kbd-button" onClick={() => setMenu(true)} aria-label="Open command menu">
+            <span>Search</span>
+            <kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>
+          </button>
+          <button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+            {theme === "dark" ? "☀" : "☾"}
+          </button>
+        </div>
+      </header>
+
+      <main id="top">
+        <section className="hero">
+          <div className="hero-copy">
+            <p className="kicker">
+              <span className="live-dot" /> {profile.role} · {profile.city}, {profile.country}
+            </p>
+            <h1 className="name">
+              <span className="first">{profile.first}</span>
+              <span className="last">{profile.last}</span>
+            </h1>
+            <p className="intro">{profile.intro}</p>
+            <div className="hero-actions">
+              <a className="button primary" href="#work">
+                See the work
+              </a>
+              <a className="button" href={`mailto:${profile.email}`}>
+                Get in touch
+              </a>
+            </div>
+          </div>
+          <figure className="hero-globe">
+            <Globe />
+            <figcaption>
+              <span>
+                {profile.coords.lat.toFixed(2)}°N {profile.coords.lon.toFixed(2)}°E
+              </span>
+              <span>{clock} IST · drag to spin</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section className="stats" aria-label="Highlights">
+          {stats.map((s) => (
+            <div key={s.label}>
+              <b>{s.value}</b>
+              <span>{s.label}</span>
+            </div>
+          ))}
+        </section>
+
+        <section id="work" className="section">
+          <header className="section-head">
+            <span className="index">01</span>
+            <h2>Selected work</h2>
+            <p>Things I've designed, built and shipped, newest first.</p>
+          </header>
+
+          <div className="featured">
+            {featured.map((p) => (
+              <article key={p.slug} className="project featured-card">
+                <Cover project={p} />
+                <div className="project-body">
+                  <div className="project-meta">
+                    <span>{p.year}</span>
+                    <span>{p.tagline}</span>
+                  </div>
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                  <ul className="tags">
+                    {p.stack.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                  <div className="project-links">
+                    {p.live && (
+                      <a href={p.live} target="_blank" rel="noopener">
+                        Live <Arrow />
+                      </a>
+                    )}
+                    {p.code && (
+                      <a href={p.code} target="_blank" rel="noopener">
+                        Code <Arrow />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <h3 className="sub-head">Earlier experiments</h3>
+          <div className="grid">
+            {more.map((p) => (
+              <article key={p.slug} className="project small-card">
+                <Cover project={p} />
+                <div className="project-body">
+                  <div className="project-meta">
+                    <span>{p.year}</span>
+                    <span>{p.stack.slice(0, 2).join(" · ")}</span>
+                  </div>
+                  <h3>
+                    <a href={p.live ?? p.code} target="_blank" rel="noopener" className="stretched">
+                      {p.title}
+                    </a>
+                  </h3>
+                  <p>{p.description}</p>
+                  {p.code && (
+                    <a className="code-link" href={p.code} target="_blank" rel="noopener">
+                      Code <Arrow />
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <ul className="lab">
+            {lab.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} target="_blank" rel="noopener">
+                  <span>{l.title}</span>
+                  <small>{l.note}</small>
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="writing" className="section">
+          <header className="section-head">
+            <span className="index">02</span>
+            <h2>Writing</h2>
+            <p>
+              Notes from the devlog at{" "}
+              <a href={profile.links.blog} target="_blank" rel="noopener">
+                blog.piyushtiwari.engineer
+              </a>
+              .
+            </p>
+          </header>
+          <ol className="articles">
+            {articles === null && <li className="muted">Loading posts…</li>}
+            {articles?.length === 0 && (
+              <li className="muted">
+                Posts live on the{" "}
+                <a href={profile.links.blog} target="_blank" rel="noopener">
+                  devlog
+                </a>
+                .
+              </li>
+            )}
+            {articles?.map((a) => (
+              <li key={a.url}>
+                <a href={a.url} target="_blank" rel="noopener">
+                  <time dateTime={a.date}>{formatDate(a.date)}</time>
+                  <span className="article-title">{a.title}</span>
+                  <span className="article-desc">{a.description}</span>
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="career" className="section">
+          <header className="section-head">
+            <span className="index">03</span>
+            <h2>Career</h2>
+            <p>{profile.bio}</p>
+          </header>
+
+          <div className="career">
+            <div className="timeline">
+              <h3 className="sub-head">Experience</h3>
+              {experience.map((e) => (
+                <article key={e.org} className="role">
+                  <div className="role-when">
+                    {e.start} – {e.end}
+                  </div>
+                  <div>
+                    <h4>
+                      {e.role} <span>@ {e.org}</span>
+                    </h4>
+                    <p className="role-note">{e.note}</p>
+                    <p>{e.summary}</p>
+                    <ul>
+                      {e.points.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+              <h3 className="sub-head">Education</h3>
+              {education.map((e) => (
+                <article key={e.org} className="role">
+                  <div className="role-when">
+                    {e.start} – {e.end}
+                  </div>
+                  <div>
+                    <h4>
+                      {e.role} <span>@ {e.org}</span>
+                    </h4>
+                    <p className="role-note">{e.note}</p>
+                    <p>{e.summary}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <aside className="skills">
+              {skills.map((s) => (
+                <div key={s.group}>
+                  <h3 className="sub-head">{s.group}</h3>
+                  <ul className="tags">
+                    {s.items.map((i) => (
+                      <li key={i}>{i}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div>
+                <h3 className="sub-head">Languages</h3>
+                <ul className="spoken">
+                  {languages.map((l) => (
+                    <li key={l.name}>
+                      {l.name} <span>{l.level}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="contact" className="contact">
+          <span className="index">04</span>
+          <h2>
+            Have something worth building?
+            <br />
+            <a href={`mailto:${profile.email}`}>Let's talk.</a>
+          </h2>
+          <ul className="socials">
+            {SOCIALS.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noopener">
+                  {s.label} <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <span>
+          © {new Date().getFullYear()} {profile.first} {profile.last}
+        </span>
+        <span>
+          {clock} in {profile.city}
+        </span>
+        <a href={profile.links.source} target="_blank" rel="noopener">
+          Source
+        </a>
+      </footer>
+
+      <CommandMenu open={menu} onClose={() => setMenu(false)} commands={commands} />
+    </>
+  );
+}

@@ -1,17 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta name="darkreader-lock" />
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Piyush Tiwari · Software engineer in New Delhi</title>
     <meta
       name="description"
-      content="A clean and modern portfolio showcasing skills, projects, and contact information."
+      content="Piyush Tiwari is a software engineer in New Delhi who ships products from zero to one: real-time voice pipelines, healthcare SaaS and AI tools."
     />
+    <meta property="og:title" content="Piyush Tiwari · Software engineer" />
+    <meta property="og:description" content="Real-time voice pipelines, healthcare SaaS and AI tools, shipped from New Delhi." />
+    <meta property="og:url" content="https://piyushtiwari.engineer" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:creator" content="@piyushhcodes" />
+    <link rel="canonical" href="https://piyushtiwari.engineer" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Devlog" href="https://blog.piyushtiwari.engineer/rss.xml" />
+    <meta name="theme-color" content="#0b0b0a" />
+    <script>
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
-    <script type="module" src="/src/index.tsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
