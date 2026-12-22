@@ -21,7 +21,8 @@ export default {
     }
     if (url.pathname === "/api/activity") {
       try {
-        const cf = { cacheTtl: 21600, cacheEverything: true };
+        // Cache good answers for 6 hours and never cache an error (GitHub rate-limits shared IPs).
+        const cf = { cacheTtlByStatus: { "200-299": 21600, "300-599": 0 }, cacheEverything: true };
         const [res, user] = await Promise.all([
           fetch(CALENDAR_URL, { headers: { "user-agent": "portfolio-27", "x-requested-with": "XMLHttpRequest" }, cf }),
           fetch(USER_URL, { headers: { "user-agent": "portfolio-27", accept: "application/vnd.github+json" }, cf })

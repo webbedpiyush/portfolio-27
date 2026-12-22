@@ -15,9 +15,12 @@ export interface Profile {
   since: number;
 }
 
+/** Used when GitHub's unauthenticated API is rate-limited (checked 2026-12-22). */
+export const PROFILE_FALLBACK: Profile = { repos: 70, since: 2023 };
+
 /** Public repository count and the year the account was made, from GitHub's REST API. */
-export function parseUser(json: { public_repos?: number; created_at?: string }): Profile | null {
-  if (typeof json.public_repos !== "number" || !json.created_at) return null;
+export function parseUser(json: { public_repos?: number; created_at?: string }): Profile {
+  if (typeof json.public_repos !== "number" || !json.created_at) return PROFILE_FALLBACK;
   return { repos: json.public_repos, since: new Date(json.created_at).getUTCFullYear() };
 }
 
