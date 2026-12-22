@@ -185,8 +185,8 @@ export default function Globe() {
           if (mask.land[my * mask.w + mx]) {
             px32[i] = dither(px, py, 1.1 + 2.6 * nz);
           } else {
-            const sea = 0.55 * nz;
-            if (sea > 0.06) px32[i] = dither(px, py, sea);
+            // The disc is opaque, so nothing behind the planet shows through its sea.
+            px32[i] = dither(px, py, 0.55 * nz);
           }
         }
       }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Globe from "@/components/Globe";
+import Sky from "@/components/Sky";
 import Cover from "@/components/Cover";
 import CommandMenu, { type Command } from "@/components/CommandMenu";
 import { education, experience, lab, languages, profile, projects, skills, stats } from "@/data/profile";
@@ -148,6 +149,7 @@ export default function App() {
 
       <main id="top">
         <section className="hero">
+          <Sky />
           <div className="hero-copy">
             <p className="kicker">
               <span className="live-dot" /> {profile.role} · {profile.city}, {profile.country}

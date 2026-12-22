@@ -66,6 +66,7 @@ html {
 }
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--fg);
   font: 400 16px/1.6 var(--sans);
@@ -231,12 +232,28 @@ main {
   margin: 0 auto;
 }
 .hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 4vw, 64px);
   min-height: min(86vh, 860px);
   padding: 24px 0 40px;
+}
+.sky {
+  position: absolute;
+  z-index: -1;
+  top: -96px;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+  /* fade out under the text column and toward the stats */
+  mask-image: linear-gradient(to bottom, black 70%, transparent), linear-gradient(to right, transparent 5%, black 55%);
+  mask-composite: intersect;
 }
 .kicker {
   display: flex;
