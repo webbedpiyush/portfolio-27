@@ -61,7 +61,7 @@ export default function Sky() {
       const ink = parseColor(s.getPropertyValue("--fg"), [242, 241, 236]);
       const page = parseColor(s.getPropertyValue("--bg"), [11, 11, 10]);
       // Three tones a little above the page: the sky never outshines the planet.
-      // On a light page the same band reads as smoke, so it is drawn at half strength there.
+      // On a light page a glowing band reads as smoke, so there the sky is only faint specks.
       const light = page[0] + page[1] + page[2] > 384;
       const tone = (k: number) => {
         const t = [0, 0.07, 0.14, 0.24][k]! * (light ? 0.5 : 1);
@@ -86,7 +86,7 @@ export default function Sky() {
       const angle = -0.42;
       const ca = Math.cos(angle);
       const sa = Math.sin(angle);
-      for (let y = 0; y < h; y++) {
+      for (let y = 0; y < h && !light; y++) {
         for (let x = 0; x < w; x++) {
           const u = (x - w * 0.62) * ca + (y - h * 0.45) * sa;
           const v = -(x - w * 0.62) * sa + (y - h * 0.45) * ca;
