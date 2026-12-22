@@ -7,9 +7,10 @@ A single page with an interactive dotted globe (pinned on New Delhi, with arcs t
 ## Stack
 
 - React 19 + Vite, plain CSS, no UI framework
-- Globe: a small canvas 2D renderer (`src/components/Globe.tsx`); land dots are sampled from Natural Earth 1:110m (public domain, via `world-atlas`) by `bun run land-dots`
-- Hosting: a Cloudflare Worker with static assets; `worker/index.ts` serves `/api/articles` by parsing the blog's RSS feed
-- Fonts: Instrument Serif, Geist, Geist Mono (all SIL OFL, self-hosted via Fontsource)
+- Globe: a canvas renderer with a pixel pass (`src/components/Globe.tsx`), lit by the real position of the sun; land is a 0.5° mask built from Natural Earth by `bun run land-mask`
+- Activity: [neon-activity-graph](https://github.com/BSoDium/Neon-activity-graph) (MIT) over GitHub's public contribution calendar
+- Hosting: a Cloudflare Worker with static assets; `worker/index.ts` serves `/api/articles` (the devlog's RSS) and `/api/activity` (GitHub contributions)
+- Fonts: Instrument Serif, Geist, Geist Mono, Source Serif 4 (all SIL OFL, self-hosted via Fontsource)
 
 ## Develop
 
@@ -24,4 +25,6 @@ Content lives in `src/data/profile.ts`.
 
 ## Credits
 
-The idea of a globe-first personal site was inspired by [Catalyst](https://github.com/BSoDium/Catalyst) by Elliot Négrel-Jerzy. No code, design files or content from Catalyst are used here.
+- Design direction inspired by [Catalyst](https://github.com/BSoDium/Catalyst) by Elliot Négrel-Jerzy: its ideas and design principles, implemented here from scratch.
+- Coastline and border data, and their decoder, from Catalyst's [`@catalyst/geodata`](https://github.com/BSoDium/Catalyst/tree/main/packages/geodata) (MIT, see `src/vendor/geodata/LICENSE`), derived from Natural Earth (public domain).
+- The activity graph is [neon-activity-graph](https://github.com/BSoDium/Neon-activity-graph) (MIT), by the same author.
