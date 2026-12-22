@@ -65,6 +65,12 @@ const formatDate = (iso: string) =>
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 const open = (href: string) => window.open(href, "_blank", "noopener");
 
+const DownArrow = () => (
+  <svg className="arrow down" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+  </svg>
+);
+
 const Arrow = () => (
   <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true">
     <path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -118,6 +124,13 @@ export default function App() {
     [articles, theme, toggleTheme],
   );
 
+  const heroRows = [
+    { id: "work", label: "Work", count: projects.length },
+    { id: "writing", label: "Writing", count: articles?.length },
+    { id: "career", label: "Career" },
+    { id: "contact", label: "Contact" },
+  ];
+
   const featured = projects.filter((p) => p.featured);
   const more = projects.filter((p) => !p.featured);
 
@@ -160,14 +173,23 @@ export default function App() {
               <span className="last">{profile.last}</span>
             </h1>
             <p className="intro">{profile.intro}</p>
-            <div className="hero-actions">
-              <a className="button primary" href="#work">
-                See the work
-              </a>
-              <a className="button" href={`mailto:${profile.email}`}>
-                Get in touch
-              </a>
-            </div>
+            <button className="hero-search" onClick={() => setMenu(true)}>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                <path d="m10.5 10.5 3.5 3.5" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+              <span>Search projects, posts and links</span>
+              <kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>
+            </button>
+            <nav className="hero-rows" aria-label="Primary">
+              {heroRows.map((r) => (
+                <a key={r.id} href={`#${r.id}`}>
+                  <span>{r.label}</span>
+                  {r.count !== undefined && <small>{r.count}</small>}
+                  <DownArrow />
+                </a>
+              ))}
+            </nav>
           </div>
           <figure className="hero-globe">
             <Globe />

@@ -294,6 +294,73 @@ main {
   line-height: 1.45;
   color: var(--muted);
 }
+.hero-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(440px, 100%);
+  margin-top: 40px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 50%, transparent);
+  background: none;
+  color: var(--fg);
+  font: 400 14px/1 var(--mono);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+.hero-search svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.hero-search span {
+  flex: 1;
+}
+.hero-search kbd {
+  border: 0;
+  padding: 0;
+}
+.hero-search:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.hero-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  width: min(440px, 100%);
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.hero-rows a {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  font: 300 clamp(1.3rem, 1.8vw, 1.6rem) / 1.1 var(--sans);
+  letter-spacing: -0.01em;
+  transition: color 0.12s;
+}
+.hero-rows small {
+  font: 400 12px var(--mono);
+  color: var(--faint);
+}
+.hero-rows .arrow {
+  margin-left: auto;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+}
+.hero-rows a:hover {
+  color: var(--accent);
+}
+.hero-rows a:hover .arrow {
+  transform: translateY(2px);
+}
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
