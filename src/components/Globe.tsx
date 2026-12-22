@@ -1,8 +1,14 @@
 import { useEffect, useRef } from "react";
-import landDots from "@/data/land-dots.json";
+import landMask from "@/data/land-mask.json";
 import { profile } from "@/data/profile";
 
 const RAD = Math.PI / 180;
+/** CSS pixels per art pixel: the planet is drawn small and scaled up without smoothing. */
+const CELL = 2;
+/** Tones between the page colour (0) and the ink (TONES - 1). */
+const TONES = 12;
+/** 4x4 ordered-dither thresholds. */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 
 // Places the work shipped to from New Delhi: customers in the US and Europe.
 const DESTINATIONS = [
@@ -36,6 +42,20 @@ function arcPath(a: V3, b: V3, steps = 64): V3[] {
   return pts;
 }
 
+function decodeMask(): { w: number; h: number; land: Uint8Array } {
+  const raw = atob(landMask.bits);
+  const land = new Uint8Array(landMask.w * landMask.h);
+  for (let i = 0; i < land.length; i++) land[i] = (raw.charCodeAt(i >> 3) >> (i & 7)) & 1;
+  return { w: landMask.w, h: landMask.h, land };
+}
+
+function parseColor(css: string, fallback: [number, number, number]): [number, number, number] {
+  const m = css.trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return fallback;
+  const n = parseInt(m[1]!, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
 export default function Globe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -46,14 +66,8 @@ export default function Globe() {
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mask = decodeMask();
 
-    // World-space vectors for every land dot.
-    const n = landDots.length / 2;
-    const dots = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const v = toVec(landDots[i * 2]!, landDots[i * 2 + 1]!);
-      dots.set(v, i * 3);
-    }
     const home = toVec(profile.coords.lat, profile.coords.lon);
     const arcs = DESTINATIONS.map((d) => ({ ...d, end: toVec(d.lat, d.lon), path: arcPath(home, toVec(d.lat, d.lon)) }));
 
@@ -65,17 +79,35 @@ export default function Globe() {
     let lastInteraction = -Infinity;
     let size = 0;
     let dpr = 1;
-    let fg = "#f2f2f2";
+    let fg = "#f2f1ec";
     let accent = "#c6f432";
+    let palette = new Uint32Array(TONES);
     let visible = true;
     let raf = 0;
     let last = performance.now();
     const start = last;
 
+    // The art buffer.
+    const low = document.createElement("canvas");
+    const lowCtx = low.getContext("2d")!;
+    let L = 0;
+    let image: ImageData | null = null;
+    let px32 = new Uint32Array(0);
+
     const readColors = () => {
       const s = getComputedStyle(canvas);
       fg = s.getPropertyValue("--fg").trim() || fg;
       accent = s.getPropertyValue("--accent").trim() || accent;
+      const ink = parseColor(fg, [242, 241, 236]);
+      const page = parseColor(s.getPropertyValue("--bg"), [11, 11, 10]);
+      palette = new Uint32Array(TONES);
+      for (let i = 0; i < TONES; i++) {
+        const t = i / (TONES - 1);
+        const r = Math.round(page[0] + (ink[0] - page[0]) * t);
+        const g = Math.round(page[1] + (ink[1] - page[1]) * t);
+        const b = Math.round(page[2] + (ink[2] - page[2]) * t);
+        palette[i] = (255 << 24) | (b << 16) | (g << 8) | r;
+      }
     };
 
     const resize = () => {
@@ -84,6 +116,11 @@ export default function Globe() {
       size = rect.width;
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.width * dpr);
+      L = Math.max(1, Math.ceil(rect.width / CELL));
+      low.width = L;
+      low.height = L;
+      image = lowCtx.createImageData(L, L);
+      px32 = new Uint32Array(image.data.buffer);
     };
 
     // Rotate a world vector into view space; z > 0 faces the viewer.
@@ -91,6 +128,55 @@ export default function Globe() {
       const a = x * cl + y * sl;
       const b = -x * sl + y * cl;
       return [b, cp * z - sp * a, sp * z + cp * a];
+    };
+
+    /** A tone between two palette levels, dithered at (x, y). */
+    const dither = (x: number, y: number, level: number) => {
+      const lo = Math.floor(level);
+      const pick = level - lo > BAYER[(x & 3) + ((y & 3) << 2)]! ? lo + 1 : lo;
+      return palette[Math.max(0, Math.min(TONES - 1, pick))]!;
+    };
+
+    const paintPlanet = (cl: number, sl: number, cp: number, sp: number) => {
+      px32.fill(0);
+      const R = L * 0.4;
+      const c = L / 2;
+      const y0 = Math.max(0, Math.floor(c - R));
+      const y1 = Math.min(L - 1, Math.ceil(c + R));
+      const edge = (1 - 1.6 / R) ** 2;
+      for (let py = y0; py <= y1; py++) {
+        const ny = -(py + 0.5 - c) / R;
+        const half = Math.sqrt(Math.max(0, 1 - ny * ny));
+        const x0 = Math.max(0, Math.floor(c - half * R));
+        const x1 = Math.min(L - 1, Math.ceil(c + half * R));
+        for (let px = x0; px <= x1; px++) {
+          const nx = (px + 0.5 - c) / R;
+          const d2 = nx * nx + ny * ny;
+          if (d2 > 1) continue;
+          const i = py * L + px;
+          if (d2 > edge) {
+            px32[i] = palette[2]!;
+            continue;
+          }
+          const nz = Math.sqrt(1 - d2);
+          // View space back to the world.
+          const z = cp * ny + sp * nz;
+          const a = cp * nz - sp * ny;
+          const wx = a * cl - nx * sl;
+          const wy = a * sl + nx * cl;
+          const lat = Math.asin(Math.max(-1, Math.min(1, z)));
+          const lon = Math.atan2(wy, wx);
+          const mx = Math.min(mask.w - 1, Math.floor((lon / Math.PI + 1) * 0.5 * mask.w));
+          const my = Math.min(mask.h - 1, Math.floor((0.5 - lat / Math.PI) * mask.h));
+          if (mask.land[my * mask.w + mx]) {
+            px32[i] = dither(px, py, 1.1 + 2.6 * nz);
+          } else {
+            const sea = 0.55 * nz;
+            if (sea > 0.06) px32[i] = dither(px, py, sea);
+          }
+        }
+      }
+      lowCtx.putImageData(image!, 0, 0);
     };
 
     const draw = (now: number) => {
@@ -108,16 +194,20 @@ export default function Globe() {
       }
 
       const W = size;
-      const R = W * 0.4;
-      const cx = W / 2;
-      const cy = W / 2;
+      const R = L * 0.4 * CELL;
+      const cx = (L / 2) * CELL;
+      const cy = (L / 2) * CELL;
       const cl = Math.cos(lon0 * RAD);
       const sl = Math.sin(lon0 * RAD);
       const cp = Math.cos(lat0 * RAD);
       const sp = Math.sin(lat0 * RAD);
 
+      paintPlanet(cl, sl, cp, sp);
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, W);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(low, 0, 0, L * CELL, L * CELL);
 
       // Dial: an outer ring of ticks, every 5 degrees, longer every 30.
       ctx.strokeStyle = fg;
@@ -133,38 +223,6 @@ export default function Globe() {
       }
       ctx.stroke();
 
-      // Limb.
-      ctx.globalAlpha = 0.22;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Land dots, batched by depth into a few alpha levels.
-      const levels = 6;
-      const paths = Array.from({ length: levels }, () => new Path2D());
-      const back = new Path2D();
-      const dotR = Math.max(0.9, R / 190);
-      for (let i = 0; i < n; i++) {
-        const [x, y, z] = project(dots[i * 3]!, dots[i * 3 + 1]!, dots[i * 3 + 2]!, cl, sl, cp, sp);
-        const px = cx + x * R;
-        const py = cy - y * R;
-        if (z < 0) {
-          back.rect(px - dotR * 0.5, py - dotR * 0.5, dotR, dotR);
-          continue;
-        }
-        const level = Math.min(levels - 1, Math.floor(z * levels));
-        const r = dotR * (0.55 + 0.45 * z);
-        paths[level]!.moveTo(px + r, py);
-        paths[level]!.arc(px, py, r, 0, Math.PI * 2);
-      }
-      ctx.fillStyle = fg;
-      ctx.globalAlpha = 0.07;
-      ctx.fill(back);
-      for (let l = 0; l < levels; l++) {
-        ctx.globalAlpha = 0.22 + (0.7 * (l + 1)) / levels;
-        ctx.fill(paths[l]!);
-      }
-
       // Arcs from home, each with a travelling pulse.
       const t = (now - start) / 1000;
       ctx.lineCap = "round";
@@ -179,14 +237,18 @@ export default function Globe() {
         ctx.beginPath();
         let pen = false;
         for (const p of pts) {
-          if (!p.on) { pen = false; continue; }
-          if (pen) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y);
+          if (!p.on) {
+            pen = false;
+            continue;
+          }
+          if (pen) ctx.lineTo(p.x, p.y);
+          else ctx.moveTo(p.x, p.y);
           pen = true;
         }
         ctx.stroke();
 
         if (!reduced) {
-          const head = ((t * 0.35 + k * 0.27) % 1.4) / 1.4 * 1.3;
+          const head = (((t * 0.35 + k * 0.27) % 1.4) / 1.4) * 1.3;
           const tail = head - 0.3;
           ctx.lineWidth = 2;
           for (let i = 1; i < pts.length; i++) {
@@ -207,9 +269,7 @@ export default function Globe() {
         if (ez > 0) {
           ctx.globalAlpha = 0.9;
           ctx.fillStyle = accent;
-          ctx.beginPath();
-          ctx.arc(cx + ex * R, cy - ey * R, 2.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(Math.round(cx + ex * R) - 2, Math.round(cy - ey * R) - 2, 4, 4);
         }
       });
 
@@ -222,14 +282,11 @@ export default function Globe() {
         ctx.strokeStyle = accent;
         ctx.lineWidth = 1.5;
         ctx.globalAlpha = (1 - pulse) * hz;
-        ctx.beginPath();
-        ctx.arc(px, py, 4 + pulse * 18, 0, Math.PI * 2);
-        ctx.stroke();
+        const s = 4 + pulse * 18;
+        ctx.strokeRect(px - s, py - s, s * 2, s * 2);
         ctx.globalAlpha = hz;
         ctx.fillStyle = accent;
-        ctx.beginPath();
-        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(px - 3, py - 3, 6, 6);
         ctx.font = `500 ${Math.max(10, W / 48)}px "Geist Mono Variable", ui-monospace, monospace`;
         ctx.fillStyle = fg;
         ctx.fillText(profile.city.toUpperCase(), px + 10, py - 8);
@@ -253,7 +310,7 @@ export default function Globe() {
     };
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
-      const k = 180 / (size * 0.8 * Math.PI) * 2;
+      const k = (180 / (size * 0.8 * Math.PI)) * 2;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       const now = performance.now();
@@ -313,7 +370,7 @@ export default function Globe() {
       ref={canvasRef}
       className="globe"
       role="img"
-      aria-label={`A dotted globe centred on ${profile.city}, with arcs to San Francisco, New York, London and Berlin. Drag to spin it.`}
+      aria-label={`A pixel globe centred on ${profile.city}, with arcs to San Francisco, New York, London and Berlin. Drag to spin it.`}
     />
   );
 }

@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "bun run build && wrangler dev",
     "deploy": "bun run build && wrangler deploy",
-    "land-dots": "bun scripts/build-land-dots.ts"
+    "land-mask": "bun scripts/build-land-mask.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.0",
