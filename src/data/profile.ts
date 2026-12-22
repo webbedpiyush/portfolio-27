@@ -9,8 +9,8 @@ export const profile = {
   timeZone: "Asia/Kolkata",
   email: "piyushtiwarindls220@gmail.com",
   intro:
-    "I ship products from zero to one: real-time voice pipelines, healthcare SaaS, and AI tools people actually enjoy using. Now building Distribution Studio.",
-  bio: "Full-stack engineer leaning backend. At Attack Capital (YC) I helped take a healthcare product from MVP to $500K ARR in six months, then led the squad that kept it running. Now I run Distribution Studio, a managed marketing team for companies growing into new markets. Outside work I write Rust for fun, build things with LLMs, and keep a devlog.",
+    "I ship products from zero to one: real-time voice pipelines, healthcare SaaS, and AI tools people actually enjoy using.",
+  bio: "Full-stack engineer leaning backend. At Attack Capital (YC) I helped take a healthcare product from MVP to $500K ARR in six months, then led the squad that kept it running. Outside work I write Rust for fun, build things with LLMs, and keep a devlog.",
   links: {
     github: "https://github.com/webbedpiyush",
     linkedin: "https://www.linkedin.com/in/piyush-tiwari-89543b260/",
@@ -29,7 +29,7 @@ export const stats = [
   { value: "4", label: "engineers led on a YC-backed squad" },
 ];
 
-export type Cover = "waveform" | "score" | "terminal" | "grid";
+export type Cover = "waveform" | "score" | "terminal" | "grid" | "channels";
 
 export interface Project {
   slug: string;
@@ -46,6 +46,18 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    slug: "distribution-studio",
+    title: "Distribution Studio",
+    year: "2026",
+    tagline: "An AI CMO for search and AI citations",
+    description:
+      "AI CMO software. Paste a URL and it audited your SEO, AEO and GEO visibility, found the content gaps competitors were winning on, and launched campaigns across Google, ChatGPT, Perplexity, Reddit, LinkedIn and email.",
+    stack: ["Next.js 16", "React 19", "Neon Postgres", "Drizzle ORM", "Tailwind CSS v4"],
+    live: "https://distribution.studio",
+    cover: "channels",
+    featured: true,
+  },
   {
     slug: "pitchperfect",
     title: "PitchPerfect AI",
@@ -171,21 +183,6 @@ export const lab = [
 ];
 
 export const experience = [
-  {
-    org: "Distribution Studio",
-    note: "Managed marketing team · Remote",
-    role: "Founder",
-    start: "May 2026",
-    end: "Present",
-    summary:
-      "A human-led managed marketing team for companies growing in new or existing markets: paid media, outbound, SEO and GEO, creative and lifecycle, run by named people.",
-    points: [
-      "Started as Thoth, AI CMO software for AI search visibility (citation tracking, competitor gaps, SEO audits); pivoted in December 2026 to a managed team.",
-      "Built distribution.studio on Next.js 16 and React 19: service and comparison pages, a blog and glossary in English, German and Spanish, and one JSON-LD entity graph.",
-      "Wrote 49 articles on SEO, AI search and marketing cost, shipped and rechecked against Search Console in a dated lifecycle.",
-      "Lead capture with no database: a form that books a Cal.com slot inline and hands the lead to a webhook, and a release gate that keeps prices server-side until approved.",
-    ],
-  },
   {
     org: "Attack Capital",
     note: "YC-backed · Remote",

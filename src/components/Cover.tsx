@@ -84,6 +84,30 @@ function Grid() {
   );
 }
 
+function Channels() {
+  const rows: [string, number][] = [
+    ["Google", 72],
+    ["ChatGPT", 54],
+    ["Perplexity", 86],
+    ["Gemini", 40],
+    ["Claude", 62],
+  ];
+  return (
+    <div className="cover-channels">
+      <div className="cover-caption">AI visibility audit</div>
+      <ul>
+        {rows.map(([label, w], i) => (
+          <li key={label}>
+            <span>{label}</span>
+            <b style={{ width: `${w}%`, animationDelay: `${i * 0.12}s` }} />
+          </li>
+        ))}
+      </ul>
+      <div className="cover-caption right">SEO · AEO · GEO</div>
+    </div>
+  );
+}
+
 function Video({ src, title }: { src: string; title: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
@@ -125,6 +149,7 @@ export default function Cover({ project }: { project: Project }) {
       {project.cover === "score" && <Score />}
       {project.cover === "terminal" && <Terminal />}
       {project.cover === "grid" && <Grid />}
+      {project.cover === "channels" && <Channels />}
     </div>
   );
 }

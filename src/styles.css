@@ -876,6 +876,40 @@ main {
   0%, 100% { opacity: 0.25; }
   40%, 60% { opacity: 1; }
 }
+.cover-channels ul {
+  position: absolute;
+  inset: 64px 24px 56px;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+.cover-channels li {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  font: 400 12px var(--mono);
+  color: var(--muted);
+}
+.cover-channels b {
+  display: block;
+  height: 10px;
+  background: var(--fg);
+  opacity: 0.85;
+  transform-origin: left;
+  animation: grow 2.4s ease-in-out infinite alternate;
+}
+.cover-channels li:nth-child(3) b {
+  background: var(--accent);
+  opacity: 1;
+}
+@keyframes grow {
+  from { transform: scaleX(0.55); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-channels b { animation: none; }
+}
 
 /* ---------- writing ---------- */
 .articles {
