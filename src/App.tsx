@@ -432,6 +432,20 @@ export default function App() {
         <a href={profile.links.source} target="_blank" rel="noopener">
           Source
         </a>
+        <p className="credits">
+          Map:{" "}
+          <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">
+            Natural Earth
+          </a>
+          , coastlines via{" "}
+          <a href="https://github.com/BSoDium/Catalyst/tree/main/packages/geodata" target="_blank" rel="noopener">
+            Catalyst geodata
+          </a>{" "}
+          (MIT) · Activity:{" "}
+          <a href="https://github.com/BSoDium/Neon-activity-graph" target="_blank" rel="noopener">
+            Neon
+          </a>
+        </p>
       </footer>
 
       <CommandMenu open={menu} onClose={() => setMenu(false)} commands={commands} />
