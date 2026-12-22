@@ -551,18 +551,6 @@ main {
 }
 
 /* ---------- projects ---------- */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.tags li {
-  font: 400 12px/1 var(--mono);
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 0;
-  color: var(--muted);
-}
 .project-links {
   display: flex;
   gap: 20px;
@@ -962,6 +950,17 @@ main {
 }
 .skills .sub-head {
   margin: 0 0 14px;
+}
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.skill-list li:not(:last-child)::after {
+  content: "·";
+  margin: 0 10px;
+  color: var(--faint);
 }
 .spoken {
   display: grid;

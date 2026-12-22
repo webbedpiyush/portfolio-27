@@ -383,7 +383,7 @@ export default function App() {
               {skills.map((s) => (
                 <div key={s.group}>
                   <h3 className="sub-head">{s.group}</h3>
-                  <ul className="tags">
+                  <ul className="skill-list">
                     {s.items.map((i) => (
                       <li key={i}>{i}</li>
                     ))}
