@@ -1,3 +1,6 @@
+diff --git a/node_modules/neon-activity-graph/.bun-tag-5259b17567903a6b b/.bun-tag-5259b17567903a6b
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/dist/chunk-YBIDY5ES.js b/dist/chunk-YBIDY5ES.js
 index 50ea3b1cb8465804d6774b600036d9c8c40c119e..d60aebedfbe82798fe079017c972160fc4c3ffc3 100644
 --- a/dist/chunk-YBIDY5ES.js
@@ -12,9 +15,18 @@ index 50ea3b1cb8465804d6774b600036d9c8c40c119e..d60aebedfbe82798fe079017c972160f
            }
            gx = sum / strips;
 diff --git a/dist/chunk-ZQXBO776.js b/dist/chunk-ZQXBO776.js
-index 7579b21c3989a1d7bc705a90a92319c18e3a3537..8c80e1d424f5e4f169dc56fd4c5209eebbc030d0 100644
+index 7579b21c3989a1d7bc705a90a92319c18e3a3537..524bdf155b85558e4153218859a888c576595824 100644
 --- a/dist/chunk-ZQXBO776.js
 +++ b/dist/chunk-ZQXBO776.js
+@@ -55,7 +55,7 @@ function layoutMatrix(days, end, weeks = 53) {
+       cells.push({ date, day: d, week: w, value, t: 0 });
+     }
+   }
+-  for (const c of cells) c.t = max > 0 ? Math.sqrt(c.value / max) : 0;
++  for (const c of cells) c.t = max > 0 ? Math.sqrt(Math.log1p(Math.max(0, c.value)) / Math.log1p(max)) : 0;
+   return { cells, weeks, max };
+ }
+ function layoutGraph(data, weeks = 53) {
 @@ -94,6 +94,7 @@ function slabFor(weeks, strips, shifts) {
        });
      },
