@@ -150,8 +150,10 @@ export default function App() {
     { id: "contact", label: "Contact" },
   ];
 
-  const featured = projects.filter((p) => p.featured);
-  const more = projects.filter((p) => !p.featured);
+  // Projects grouped by year, newest first.
+  const years = [...new Set(projects.map((p) => p.year))]
+    .sort((x, y) => y.localeCompare(x))
+    .map((y) => [y, projects.filter((p) => p.year === y)] as const);
 
   return (
     <>
@@ -242,65 +244,48 @@ export default function App() {
 
           <Activity theme={theme} />
 
-          <div className="featured">
-            {featured.map((p) => (
-              <article key={p.slug} className="project featured-card">
-                <Cover project={p} />
-                <div className="project-body">
-                  <div className="project-meta">
-                    <span>{p.year}</span>
-                    <span>{p.tagline}</span>
-                  </div>
-                  <h3>{p.title}</h3>
-                  <p>{p.description}</p>
-                  <ul className="tags">
-                    {p.stack.map((t) => (
-                      <li key={t}>{t}</li>
-                    ))}
-                  </ul>
-                  <div className="project-links">
-                    {p.live && (
-                      <a href={p.live} target="_blank" rel="noopener">
-                        Live <Arrow />
-                      </a>
-                    )}
-                    {p.code && (
-                      <a href={p.code} target="_blank" rel="noopener">
-                        Code <Arrow />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
+          <div className="years">
+            {years.map(([year, list]) => (
+              <section key={year} className="year" aria-labelledby={`year-${year}`}>
+                <h3 id={`year-${year}`} className="year-num">
+                  {year}
+                </h3>
+                {list.map((p) => (
+                  <article key={p.slug} className={p.featured ? "row featured" : "row"}>
+                    <div className="row-meta">
+                      <span className={p.live ? "status live" : "status"}>{p.live ? "Live" : "Source"}</span>
+                      <span>{p.stack[0]}</span>
+                    </div>
+                    <div className="row-main">
+                      <h4>
+                        <a href={p.live ?? p.code} target="_blank" rel="noopener">
+                          {p.title}
+                        </a>
+                      </h4>
+                      <p className="standfirst">{p.tagline}</p>
+                      <p>{p.description}</p>
+                      <p className="stack">{p.stack.join(" · ")}</p>
+                      <div className="project-links">
+                        {p.live && (
+                          <a href={p.live} target="_blank" rel="noopener">
+                            Live <Arrow />
+                          </a>
+                        )}
+                        {p.code && (
+                          <a href={p.code} target="_blank" rel="noopener">
+                            Code <Arrow />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <Cover project={p} />
+                  </article>
+                ))}
+              </section>
             ))}
           </div>
 
-          <h3 className="sub-head">Earlier experiments</h3>
-          <div className="grid">
-            {more.map((p) => (
-              <article key={p.slug} className="project small-card">
-                <Cover project={p} />
-                <div className="project-body">
-                  <div className="project-meta">
-                    <span>{p.year}</span>
-                    <span>{p.stack.slice(0, 2).join(" · ")}</span>
-                  </div>
-                  <h3>
-                    <a href={p.live ?? p.code} target="_blank" rel="noopener" className="stretched">
-                      {p.title}
-                    </a>
-                  </h3>
-                  <p>{p.description}</p>
-                  {p.code && (
-                    <a className="code-link" href={p.code} target="_blank" rel="noopener">
-                      Code <Arrow />
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-
+          <h3 className="sub-head">Also in the lab</h3>
           <ul className="lab">
             {lab.map((l) => (
               <li key={l.href}>

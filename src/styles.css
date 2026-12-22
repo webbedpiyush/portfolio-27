@@ -711,6 +711,82 @@ main {
   color: var(--faint);
 }
 
+/* ---------- project rows ---------- */
+.year + .year {
+  margin-top: clamp(64px, 8vw, 112px);
+}
+.year-num {
+  font: 200 clamp(4rem, 9vw, 7.5rem) / 0.9 var(--sans);
+  letter-spacing: -0.05em;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 24px clamp(24px, 4vw, 56px);
+  padding: 40px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 400 12px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+.status.live {
+  color: var(--fg);
+}
+.status.live::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 1px 0;
+  background: var(--accent);
+}
+.row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.row h4 {
+  font: 400 clamp(2rem, 3.4vw, 2.9rem) / 1 var(--serif);
+  letter-spacing: -0.02em;
+}
+.row h4 a {
+  text-decoration: none;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.22s var(--ease);
+}
+.row h4 a:hover {
+  background-size: 100% 2px;
+}
+.row .standfirst {
+  font: italic 300 clamp(1.15rem, 1.5vw, 1.3rem) / 1.4 var(--reading);
+  color: var(--fg);
+}
+.row p {
+  color: var(--muted);
+  max-width: 62ch;
+}
+.row .stack {
+  font: 400 12px/1.6 var(--mono);
+  color: var(--faint);
+  letter-spacing: 0.02em;
+}
+.row .cover {
+  align-self: start;
+  border: 0;
+}
+.row:not(.featured) .cover {
+  aspect-ratio: 16 / 10;
+}
+
 /* ---------- covers ---------- */
 .cover {
   position: relative;
@@ -1270,7 +1346,7 @@ main {
 
 /* ---------- reading text ---------- */
 .intro,
-.project p,
+.row p:not(.stack),
 .article-desc,
 .section-head p,
 .role p,
@@ -1278,7 +1354,7 @@ main {
   font-family: var(--reading);
   font-optical-sizing: auto;
 }
-.project p,
+.row p:not(.stack),
 .article-desc,
 .role p,
 .role li {
@@ -1288,4 +1364,16 @@ main {
 .intro {
   font-weight: 300;
   font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+}
+@media (max-width: 960px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+  .row-meta {
+    flex-direction: row;
+    gap: 16px;
+  }
+  .row .cover {
+    order: -1;
+  }
 }
