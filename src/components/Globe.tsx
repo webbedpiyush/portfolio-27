@@ -43,6 +43,16 @@ function arcPath(a: V3, b: V3, steps = 64): V3[] {
   return pts;
 }
 
+/** Unit vector toward the sun right now (subsolar point; good to about a degree). */
+function sunVector(date = new Date()): V3 {
+  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+  const day = (date.getTime() - start) / 86_400_000;
+  const decl = -23.44 * Math.cos(((2 * Math.PI) / 365) * (day + 10));
+  const hours = date.getUTCHours() + date.getUTCMinutes() / 60;
+  const lon = (12 - hours) * 15;
+  return toVec(decl, lon);
+}
+
 function decodeMask(): { w: number; h: number; land: Uint8Array } {
   const raw = atob(landMask.bits);
   const land = new Uint8Array(landMask.w * landMask.h);
@@ -153,6 +163,7 @@ export default function Globe() {
 
     const paintPlanet = (cl: number, sl: number, cp: number, sp: number) => {
       px32.fill(0);
+      const [sx, sy, sz] = sunVector();
       const R = L * 0.4;
       const c = L / 2;
       const y0 = Math.max(0, Math.floor(c - R));
@@ -182,11 +193,14 @@ export default function Globe() {
           const lon = Math.atan2(wy, wx);
           const mx = Math.min(mask.w - 1, Math.floor((lon / Math.PI + 1) * 0.5 * mask.w));
           const my = Math.min(mask.h - 1, Math.floor((0.5 - lat / Math.PI) * mask.h));
+          // Daylight: 0 on the night side, 1 in full sun, with a soft terminator.
+          const sun = wx * sx + wy * sy + z * sz;
+          const day = Math.max(0, Math.min(1, (sun + 0.12) / 0.3));
           if (mask.land[my * mask.w + mx]) {
-            px32[i] = dither(px, py, 1.1 + 2.6 * nz);
+            px32[i] = dither(px, py, (0.7 + 0.8 * day) * (0.6 + 1.9 * nz) + 0.1);
           } else {
             // The disc is opaque, so nothing behind the planet shows through its sea.
-            px32[i] = dither(px, py, 0.55 * nz);
+            px32[i] = dither(px, py, (0.25 + 0.45 * day) * nz);
           }
         }
       }
