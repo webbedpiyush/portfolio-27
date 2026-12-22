@@ -63,6 +63,32 @@ function useCurrentSection(ids: string[]) {
   return current;
 }
 
+// Fades blocks in as they first enter the window; `deps` re-scans after late content (the posts) arrives.
+function useReveal(selector: string, deps: unknown[]) {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => el.dataset.revealed !== "in");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          (e.target as HTMLElement).dataset.revealed = "in";
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    for (const el of els) {
+      // Already on screen at load: leave it alone.
+      if (!el.dataset.revealed && el.getBoundingClientRect().top < innerHeight) continue;
+      el.dataset.revealed = "out";
+      io.observe(el);
+    }
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
 type Theme = "light" | "dark";
 function useTheme() {
   const [theme, setTheme] = useState<Theme>(() =>
@@ -101,6 +127,7 @@ export default function App() {
   const [theme, toggleTheme] = useTheme();
   const [menu, setMenu] = useState(false);
   const current = useCurrentSection(SECTIONS.map((x) => x.id));
+  useReveal(".stats > div, .section-head, .activity, .year-num, .row, .articles li, .role, .skills > div, .contact", [articles]);
 
   // Content renders client-side, so honour a #section link once it exists.
   useEffect(() => {
