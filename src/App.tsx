@@ -45,6 +45,24 @@ function useArticles() {
   return articles;
 }
 
+// The section that holds the middle of the window, for the header's current mark.
+function useCurrentSection(ids: string[]) {
+  const [current, setCurrent] = useState<string | null>(null);
+  const key = ids.join(",");
+  useEffect(() => {
+    const els = key.split(",").map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [key]);
+  return current;
+}
+
 type Theme = "light" | "dark";
 function useTheme() {
   const [theme, setTheme] = useState<Theme>(() =>
@@ -82,6 +100,7 @@ export default function App() {
   const articles = useArticles();
   const [theme, toggleTheme] = useTheme();
   const [menu, setMenu] = useState(false);
+  const current = useCurrentSection(SECTIONS.map((x) => x.id));
 
   // Content renders client-side, so honour a #section link once it exists.
   useEffect(() => {
@@ -145,13 +164,17 @@ export default function App() {
         </a>
         <nav aria-label="Sections">
           {SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`}>
+            <a key={s.id} href={`#${s.id}`} aria-current={current === s.id ? "location" : undefined}>
               {s.label}
             </a>
           ))}
         </nav>
         <div className="topbar-actions">
           <button className="kbd-button" onClick={() => setMenu(true)} aria-label="Open command menu">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              <path d="m10.5 10.5 3.5 3.5" stroke="currentColor" strokeWidth="1.4" />
+            </svg>
             <span>Search</span>
             <kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>
           </button>
