@@ -9,14 +9,16 @@ export const profile = {
   timeZone: "Asia/Kolkata",
   email: "piyushtiwarindls220@gmail.com",
   intro:
-    "I ship products from zero to one: real-time voice pipelines, healthcare SaaS, and AI tools people actually enjoy using.",
-  bio: "Full-stack engineer leaning backend. At Attack Capital (YC) I helped take a healthcare product from MVP to $500K ARR in six months, then led the squad that kept it running. Outside work I write Rust for fun, build things with LLMs, and keep a devlog.",
+    "I ship products from zero to one: real-time voice pipelines, healthcare SaaS, and AI tools people actually enjoy using. Now building Distribution Studio.",
+  bio: "Full-stack engineer leaning backend. At Attack Capital (YC) I helped take a healthcare product from MVP to $500K ARR in six months, then led the squad that kept it running. Now I run Distribution Studio, a managed marketing team for companies growing into new markets. Outside work I write Rust for fun, build things with LLMs, and keep a devlog.",
   links: {
     github: "https://github.com/webbedpiyush",
     linkedin: "https://www.linkedin.com/in/piyush-tiwari-89543b260/",
     x: "https://x.com/piyushhcodes",
     blog: "https://blog.piyushtiwari.engineer",
     source: "https://github.com/webbedpiyush/portfolio-27",
+    studio: "https://distribution.studio",
+    studioBlog: "https://distribution.studio/blog",
   },
 };
 
@@ -170,6 +172,21 @@ export const lab = [
 
 export const experience = [
   {
+    org: "Distribution Studio",
+    note: "Managed marketing team · Remote",
+    role: "Founder",
+    start: "May 2026",
+    end: "Present",
+    summary:
+      "A human-led managed marketing team for companies growing in new or existing markets: paid media, outbound, SEO and GEO, creative and lifecycle, run by named people.",
+    points: [
+      "Started as Thoth, AI CMO software for AI search visibility (citation tracking, competitor gaps, SEO audits); pivoted in December 2026 to a managed team.",
+      "Built distribution.studio on Next.js 16 and React 19: service and comparison pages, a blog and glossary in English, German and Spanish, and one JSON-LD entity graph.",
+      "Wrote 49 articles on SEO, AI search and marketing cost, shipped and rechecked against Search Console in a dated lifecycle.",
+      "Lead capture with no database: a form that books a Cal.com slot inline and hands the lead to a webhook, and a release gate that keeps prices server-side until approved.",
+    ],
+  },
+  {
     org: "Attack Capital",
     note: "YC-backed · Remote",
     role: "Software Development Engineer",
@@ -183,6 +200,49 @@ export const experience = [
       "Cut voice latency across Twilio and SIP trunking, and added STIR/SHAKEN so calls stopped getting flagged as spam.",
       "Went from sole engineer to leading a squad of four, with CI/CD and default-deny Twilio auth against toll fraud.",
     ],
+  },
+];
+
+// Posts I wrote for the Distribution Studio blog (it has no feed, so they are listed by hand).
+export const studioPosts = [
+  {
+    title: "Distribution Strategy for Startups: How to Pick Channels",
+    url: "https://distribution.studio/blog/distribution-strategy-for-startups",
+    date: "2026-12-20",
+    description:
+      "The plan for how buyers find you: the main channels, how to test them cheaply and how to pick the one or two that scale.",
+  },
+  {
+    title: "How Much Does It Cost to Outsource Marketing vs Hiring?",
+    url: "https://distribution.studio/blog/how-much-does-a-marketing-team-cost",
+    date: "2026-12-10",
+    description:
+      "From about $2,000 to $50,000+ a month by model and channel, compared with the full cost of an in-house team.",
+  },
+  {
+    title: "12 Directories That Move AI Visibility for SaaS Launches (2026)",
+    url: "https://distribution.studio/blog/12-directories-that-moved-the-needle-for-saas-launches-2026",
+    date: "2026-07-08",
+    description:
+      "1,025 launch directories checked against what ChatGPT, Perplexity, Gemini and Claude cite. 12 move AI visibility; the rest don't.",
+  },
+  {
+    title: "LLM Crawler Optimization: How to Make Your Site Visible to AI",
+    url: "https://distribution.studio/blog/llm-crawler-optimization-2026",
+    date: "2026-07-05",
+    description: "Optimizing for GPTBot, PerplexityBot and ClaudeBot, with an llms.txt template and the schema to go with it.",
+  },
+  {
+    title: "AI Citations vs Google Rankings: Why They Rarely Match",
+    url: "https://distribution.studio/blog/google-ranking-vs-ai-citation-saas",
+    date: "2026-05-30",
+    description: "A top ranking doesn't mean AI tools will cite you. What the data shows, and how to work on both.",
+  },
+  {
+    title: "Cloudflare vs. Vercel Redirect: The Real Fix (Tested)",
+    url: "https://distribution.studio/blog/cloudflare-vs-vercel-domain-redirect-contradiction",
+    date: "2026-05-25",
+    description: "Cloudflare drops the www, Vercel keeps it, and the compromise splits your domain authority. The DNS setup that wins.",
   },
 ];
 

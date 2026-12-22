@@ -5,7 +5,7 @@ import Sky from "@/components/Sky";
 import Cover from "@/components/Cover";
 import Activity from "@/components/Activity";
 import CommandMenu, { type Command } from "@/components/CommandMenu";
-import { education, experience, lab, languages, profile, projects, skills, stats } from "@/data/profile";
+import { education, experience, lab, languages, profile, projects, skills, stats, studioPosts } from "@/data/profile";
 import type { Article } from "@/lib/feed";
 
 const SECTIONS = [
@@ -195,6 +195,13 @@ export default function App() {
         hint: formatDate(a.date),
         run: () => open(a.url),
       })),
+      ...studioPosts.map((a) => ({
+        id: `a-${a.url}`,
+        group: "Writing",
+        label: a.title,
+        hint: `Distribution Studio · ${formatDate(a.date)}`,
+        run: () => open(a.url),
+      })),
       { id: "l-email", group: "Links", label: "Email me", hint: profile.email, run: () => (location.href = `mailto:${profile.email}`) },
       ...SOCIALS.map((s) => ({ id: `l-${s.label}`, group: "Links", label: s.label, run: () => open(s.href) })),
       { id: "t-theme", group: "Settings", label: `Switch to ${theme === "dark" ? "light" : "dark"} theme`, run: toggleTheme },
@@ -204,7 +211,7 @@ export default function App() {
 
   const heroRows = [
     { id: "work", label: "Work", count: projects.length },
-    { id: "writing", label: "Writing", count: articles?.length },
+    { id: "writing", label: "Writing", count: articles ? articles.length + studioPosts.length : undefined },
     { id: "career", label: "Career" },
     { id: "contact", label: "Contact" },
   ];
@@ -362,13 +369,18 @@ export default function App() {
           <header className="section-head">
             <h2>Writing</h2>
             <p>
-              Notes from the devlog at{" "}
+              Engineering notes on the{" "}
               <a href={profile.links.blog} target="_blank" rel="noopener">
-                blog.piyushtiwari.engineer
+                devlog
+              </a>
+              , and SEO, AI search and marketing on the{" "}
+              <a href={profile.links.studioBlog} target="_blank" rel="noopener">
+                Distribution Studio blog
               </a>
               .
             </p>
           </header>
+          <h3 className="sub-head writing-head">Devlog</h3>
           <ol className="articles">
             {articles === null && <li className="muted">Loading posts…</li>}
             {articles?.length === 0 && (
@@ -391,6 +403,24 @@ export default function App() {
               </li>
             ))}
           </ol>
+          <h3 className="sub-head">Distribution Studio</h3>
+          <ol className="articles">
+            {studioPosts.map((a) => (
+              <li key={a.url}>
+                <a href={a.url} target="_blank" rel="noopener">
+                  <time dateTime={a.date}>{formatDate(a.date)}</time>
+                  <span className="article-title">{a.title}</span>
+                  <span className="article-desc">{a.description}</span>
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p className="more-link">
+            <a href={profile.links.studioBlog} target="_blank" rel="noopener">
+              All posts on distribution.studio <Arrow />
+            </a>
+          </p>
         </section>
 
         <section id="career" className="section">

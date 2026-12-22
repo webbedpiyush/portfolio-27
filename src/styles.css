@@ -919,6 +919,29 @@ main {
 .articles a:hover .article-title {
   color: var(--accent);
 }
+.writing-head {
+  margin-top: 0;
+}
+.more-link {
+  margin-top: 24px;
+}
+.more-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 12px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-decoration: none;
+}
+.more-link a:hover {
+  color: var(--accent);
+}
+.more-link .arrow {
+  width: 14px;
+  height: 14px;
+}
 
 /* ---------- career ---------- */
 .career {
