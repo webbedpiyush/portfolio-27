@@ -407,6 +407,78 @@ main {
   margin: 72px 0 20px;
 }
 
+/* ---------- activity ---------- */
+.activity {
+  margin: 0 0 72px;
+}
+.activity-stats {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: start;
+  gap: 8px clamp(24px, 4vw, 64px);
+  margin: 0 0 8px;
+}
+.activity-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+.activity-stats dt {
+  font: 500 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+.activity-stats dd {
+  margin: 0;
+  font: 300 clamp(1.8rem, 3.2vw, 2.6rem) / 1 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.activity-stats dd.accent {
+  color: var(--accent);
+}
+.activity-stats small {
+  font: 400 12px var(--mono);
+  color: var(--faint);
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+.activity-figure {
+  position: relative;
+  margin: 0 calc(-1 * clamp(20px, 4vw, 48px));
+}
+.activity-graph {
+  width: 100%;
+  aspect-ratio: 3.97;
+}
+.activity-caption {
+  padding: 0 clamp(20px, 4vw, 48px);
+  color: var(--muted);
+  font-size: 15px;
+}
+.activity-caption .meta {
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+  margin-right: 12px;
+}
+.activity-caption a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+@media (max-width: 960px) {
+  .activity-stats {
+    grid-template-columns: repeat(3, auto);
+  }
+}
+@media (max-width: 640px) {
+  .activity-stats {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
 /* ---------- projects ---------- */
 .featured {
   display: grid;

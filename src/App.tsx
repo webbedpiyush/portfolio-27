@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Globe from "@/components/Globe";
 import Sky from "@/components/Sky";
 import Cover from "@/components/Cover";
+import Activity from "@/components/Activity";
 import CommandMenu, { type Command } from "@/components/CommandMenu";
 import { education, experience, lab, languages, profile, projects, skills, stats } from "@/data/profile";
 import type { Article } from "@/lib/feed";
@@ -193,6 +194,8 @@ export default function App() {
             <h2>Selected work</h2>
             <p>Things I've designed, built and shipped, newest first.</p>
           </header>
+
+          <Activity theme={theme} />
 
           <div className="featured">
             {featured.map((p) => (
