@@ -188,7 +188,6 @@ export default function App() {
 
         <section id="work" className="section">
           <header className="section-head">
-            <span className="index">01</span>
             <h2>Selected work</h2>
             <p>Things I've designed, built and shipped, newest first.</p>
           </header>
@@ -267,7 +266,6 @@ export default function App() {
 
         <section id="writing" className="section">
           <header className="section-head">
-            <span className="index">02</span>
             <h2>Writing</h2>
             <p>
               Notes from the devlog at{" "}
@@ -303,7 +301,6 @@ export default function App() {
 
         <section id="career" className="section">
           <header className="section-head">
-            <span className="index">03</span>
             <h2>Career</h2>
             <p>{profile.bio}</p>
           </header>
@@ -373,7 +370,6 @@ export default function App() {
         </section>
 
         <section id="contact" className="contact">
-          <span className="index">04</span>
           <h2>
             Have something worth building?
             <br />

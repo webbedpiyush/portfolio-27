@@ -16,7 +16,7 @@
   --accent-fill: #c6f432; /* filled buttons */
   --accent-ink: #0b0b0a; /* text on a fill */
 
-  --radius: 14px;
+  --radius: 0;
   --page: min(1240px, 100% - 2 * clamp(20px, 4vw, 48px));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: dark;
@@ -93,7 +93,7 @@ a {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 h1,
 h2,
@@ -112,7 +112,7 @@ kbd {
   font: 500 11px/1 var(--mono);
   padding: 4px 6px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   color: var(--muted);
 }
 .muted {
@@ -187,7 +187,7 @@ a:hover > .arrow {
   text-decoration: none;
   color: var(--muted);
   padding: 9px 12px;
-  border-radius: 999px;
+  border-radius: 0;
   transition: color 0.2s, background-color 0.2s;
 }
 .topbar nav a:hover {
@@ -206,7 +206,7 @@ a:hover > .arrow {
   height: 36px;
   padding: 0 8px 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--muted);
   font: 400 13px var(--sans);
@@ -288,14 +288,13 @@ main {
   align-items: center;
   height: 46px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: 0;
   border: 1px solid var(--line-strong);
   text-decoration: none;
   font-weight: 500;
-  transition: transform 0.2s var(--ease), background-color 0.2s, border-color 0.2s;
+  transition: background-color 0.12s, border-color 0.12s;
 }
 .button:hover {
-  transform: translateY(-1px);
   border-color: var(--fg);
 }
 .button.primary {
@@ -363,15 +362,10 @@ main {
 }
 .section-head {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: baseline;
   gap: 16px;
   margin-bottom: 48px;
-}
-.index {
-  font: 500 12px/1 var(--mono);
-  color: var(--accent);
-  letter-spacing: 0.1em;
 }
 .section-head h2,
 .contact h2 {
@@ -407,7 +401,7 @@ main {
   border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.4s var(--ease);
+  transition: border-color 0.12s;
 }
 .project:hover {
   border-color: var(--line-strong);
@@ -458,7 +452,7 @@ main {
   font: 400 12px/1 var(--mono);
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--muted);
 }
 .project-links {
@@ -484,9 +478,6 @@ main {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-}
-.small-card:hover {
-  transform: translateY(-3px);
 }
 .small-card h3 {
   font-size: 1.75rem;
@@ -587,7 +578,7 @@ main {
 }
 .cover-waveform .bars span {
   flex: 1;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--fg);
   opacity: 0.85;
   transform-origin: center;
@@ -655,7 +646,7 @@ main {
 .cover-score i {
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--accent);
 }
 .cover-score li[data-state="warn"] i {
@@ -694,7 +685,7 @@ main {
   gap: 6px;
 }
 .cover-grid .cells span {
-  border-radius: 3px;
+  border-radius: 0;
   border: 1px solid var(--line);
 }
 .cover-grid .cells span[data-on="true"] {
@@ -867,7 +858,7 @@ main {
   height: 42px;
   padding: 0 18px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0;
   text-decoration: none;
   transition: border-color 0.2s;
 }
@@ -913,7 +904,7 @@ main {
   flex-direction: column;
   max-height: min(70vh, 560px);
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--surface);
   overflow: hidden;
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
@@ -954,7 +945,7 @@ main {
   justify-content: space-between;
   gap: 16px;
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
 }
 .cmd-item small {
@@ -1015,10 +1006,9 @@ main {
     border-left: 0;
   }
   .section-head {
-    grid-template-columns: 48px 1fr;
+    grid-template-columns: 1fr;
   }
   .section-head p {
-    grid-column: 2;
     justify-self: start;
   }
   .career {
