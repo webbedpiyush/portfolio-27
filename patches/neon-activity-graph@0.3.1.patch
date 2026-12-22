@@ -1,0 +1,43 @@
+diff --git a/dist/chunk-YBIDY5ES.js b/dist/chunk-YBIDY5ES.js
+index 50ea3b1cb8465804d6774b600036d9c8c40c119e..d60aebedfbe82798fe079017c972160fc4c3ffc3 100644
+--- a/dist/chunk-YBIDY5ES.js
++++ b/dist/chunk-YBIDY5ES.js
+@@ -2591,7 +2591,7 @@ void main(){
+           const perStrip = Math.ceil(layout.top.weeks / strips);
+           let sum = 0;
+           for (let k = 0; k < strips; k++) {
+-            const c = at(k * perStrip + (perStrip - 1) / 2, 3);
++            const c = at(layout.top.weeks - 1 - (k * perStrip + (perStrip - 1) / 2), 3);
+             sum += new THREE.Vector3(c.x, 0, c.z).applyMatrix4(inv).x;
+           }
+           gx = sum / strips;
+diff --git a/dist/chunk-ZQXBO776.js b/dist/chunk-ZQXBO776.js
+index 7579b21c3989a1d7bc705a90a92319c18e3a3537..8c80e1d424f5e4f169dc56fd4c5209eebbc030d0 100644
+--- a/dist/chunk-ZQXBO776.js
++++ b/dist/chunk-ZQXBO776.js
+@@ -94,6 +94,7 @@ function slabFor(weeks, strips, shifts) {
+       });
+     },
+     at: (week, day) => {
++      week = weeks - 1 - week;
+       const k = Math.floor(week / perStrip);
+       return { x: offset(k) + week % perStrip * PITCH + 0.5, z: k * pitchZ + day * PITCH + 0.5 };
+     }
+@@ -110,7 +111,7 @@ function stripShifts(weeks, strips, weightAt) {
+       const week = k * perStrip + i;
+       if (week >= weeks) break;
+       for (let day = 0; day < 7; day++) {
+-        const w = Math.max(0, weightAt(week, day));
++        const w = Math.max(0, weightAt(weeks - 1 - week, day));
+         sum += w;
+         moment += w * i;
+       }
+@@ -242,7 +243,7 @@ function frameOf(strips, weeks, at, project, x0, x1, y0, y1, aspect) {
+     const perStrip = Math.ceil(weeks / strips);
+     let sum = 0;
+     for (let k = 0; k < strips; k++) {
+-      const c = at(k * perStrip + (perStrip - 1) / 2, 3);
++      const c = at(weeks - 1 - (k * perStrip + (perStrip - 1) / 2), 3);
+       sum += project(c.x, 0, c.z).x;
+     }
+     mx = sum / strips;
