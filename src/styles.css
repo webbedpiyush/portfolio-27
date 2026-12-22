@@ -176,7 +176,15 @@ a:hover > .arrow {
   width: var(--page);
   margin: 0 auto;
   padding: 18px 0;
+}
+/* The backdrop runs the full width of the window, so the sky never shows a seam at the bar's edges. */
+.topbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
   background: linear-gradient(var(--bg) 60%, transparent);
+  pointer-events: none;
 }
 .mark {
   font: italic 400 30px/1 var(--serif);
