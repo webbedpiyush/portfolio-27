@@ -541,6 +541,21 @@ main {
 .activity-graph {
   width: 100%;
   aspect-ratio: 3.97;
+  /* the hover card follows the site's theme toggle, not the system setting */
+  --nag-top: var(--accent);
+  --nag-card-radius: 0;
+}
+.activity-graph .nag-card {
+  font-family: var(--sans);
+}
+.activity-graph .nag-card .nag-day,
+.activity-graph .nag-card .nag-l,
+.activity-graph .nag-card .nag-behind {
+  font-family: var(--mono);
+}
+/* only the top layer has data: hide the empty second figure */
+.activity-graph .nag-card .nag-bottom {
+  display: none;
 }
 .activity-graph.stacked {
   aspect-ratio: 0.8;
