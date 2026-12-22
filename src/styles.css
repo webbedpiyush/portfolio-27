@@ -3,6 +3,7 @@
   --sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
   --serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --reading: "Source Serif 4 Variable", ui-serif, Georgia, serif;
 
   --bg: #0b0b0a;
   --fg: #f2f1ec;
@@ -1265,4 +1266,26 @@ main {
   .topbar nav {
     display: none;
   }
+}
+
+/* ---------- reading text ---------- */
+.intro,
+.project p,
+.article-desc,
+.section-head p,
+.role p,
+.role li {
+  font-family: var(--reading);
+  font-optical-sizing: auto;
+}
+.project p,
+.article-desc,
+.role p,
+.role li {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.intro {
+  font-weight: 300;
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
 }
