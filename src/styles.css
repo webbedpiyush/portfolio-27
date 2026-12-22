@@ -534,6 +534,9 @@ main {
   width: 100%;
   aspect-ratio: 3.97;
 }
+.activity-graph.stacked {
+  aspect-ratio: 0.8;
+}
 .activity-caption {
   padding: 0 clamp(20px, 4vw, 48px);
   color: var(--muted);
