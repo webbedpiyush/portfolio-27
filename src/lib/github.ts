@@ -8,7 +8,21 @@ export interface Day {
   value: number;
 }
 
+export const USER_URL = `https://api.github.com/users/${GITHUB_USER}`;
+
+export interface Profile {
+  repos: number;
+  since: number;
+}
+
+/** Public repository count and the year the account was made, from GitHub's REST API. */
+export function parseUser(json: { public_repos?: number; created_at?: string }): Profile | null {
+  if (typeof json.public_repos !== "number" || !json.created_at) return null;
+  return { repos: json.public_repos, since: new Date(json.created_at).getUTCFullYear() };
+}
+
 export interface Activity {
+  profile?: Profile | null;
   days: Day[];
   total: number;
   longestStreak: number;

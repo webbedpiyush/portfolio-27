@@ -14,14 +14,17 @@
     "@fontsource-variable/geist": "^5.2.0",
     "@fontsource-variable/geist-mono": "^5.2.0",
     "@fontsource/instrument-serif": "^5.2.0",
+    "neon-activity-graph": "^0.3.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251201.0",
     "@types/d3-geo": "^3.1.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.188.0",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "@vitejs/plugin-react": "^5.1.0",

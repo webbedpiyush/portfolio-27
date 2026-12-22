@@ -1,5 +1,5 @@
 import { FEED_URL, parseFeed } from "../src/lib/feed";
-import { CALENDAR_URL, parseCalendar } from "../src/lib/github";
+import { CALENDAR_URL, USER_URL, parseCalendar, parseUser } from "../src/lib/github";
 
 interface Env {
   ASSETS: Fetcher;
@@ -21,12 +21,16 @@ export default {
     }
     if (url.pathname === "/api/activity") {
       try {
-        const res = await fetch(CALENDAR_URL, {
-          headers: { "user-agent": "portfolio-27", "x-requested-with": "XMLHttpRequest" },
-          cf: { cacheTtl: 21600, cacheEverything: true },
-        });
+        const cf = { cacheTtl: 21600, cacheEverything: true };
+        const [res, user] = await Promise.all([
+          fetch(CALENDAR_URL, { headers: { "user-agent": "portfolio-27", "x-requested-with": "XMLHttpRequest" }, cf }),
+          fetch(USER_URL, { headers: { "user-agent": "portfolio-27", accept: "application/vnd.github+json" }, cf })
+            .then((r) => (r.ok ? r.json() : {}))
+            .catch(() => ({})),
+        ]);
         if (!res.ok) throw new Error(`calendar ${res.status}`);
-        return Response.json(parseCalendar(await res.text()), {
+        const activity = { ...parseCalendar(await res.text()), profile: parseUser(user as object) };
+        return Response.json(activity, {
           headers: { "cache-control": "public, max-age=3600" },
         });
       } catch {
