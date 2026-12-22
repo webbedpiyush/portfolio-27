@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import landMask from "@/data/land-mask.json";
+import { borderLines, coastlineLines, type Polylines } from "@/vendor/geodata";
 import { profile } from "@/data/profile";
 
 const RAD = Math.PI / 180;
@@ -49,6 +50,17 @@ function decodeMask(): { w: number; h: number; land: Uint8Array } {
   return { w: landMask.w, h: landMask.h, land };
 }
 
+/** Polylines as unit vectors, ready to rotate. */
+function toVectors(lines: Polylines) {
+  const n = lines.positions.length / 2;
+  const xyz = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const v = toVec(lines.positions[i * 2 + 1]!, lines.positions[i * 2]!);
+    xyz.set(v, i * 3);
+  }
+  return { xyz, offsets: lines.offsets };
+}
+
 function parseColor(css: string, fallback: [number, number, number]): [number, number, number] {
   const m = css.trim().match(/^#([0-9a-f]{6})$/i);
   if (!m) return fallback;
@@ -67,6 +79,8 @@ export default function Globe() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mask = decodeMask();
+    const coasts = toVectors(coastlineLines());
+    const borders = toVectors(borderLines());
 
     const home = toVec(profile.coords.lat, profile.coords.lon);
     const arcs = DESTINATIONS.map((d) => ({ ...d, end: toVec(d.lat, d.lon), path: arcPath(home, toVec(d.lat, d.lon)) }));
@@ -176,7 +190,61 @@ export default function Globe() {
           }
         }
       }
+      strokeLines(coasts, palette[6]!, 1, R, c, cl, sl, cp, sp);
+      strokeLines(borders, palette[3]!, 2, R, c, cl, sl, cp, sp);
       lowCtx.putImageData(image!, 0, 0);
+    };
+
+    /** Draws polylines on the near side of the planet, one art pixel wide; every `step`-th pixel for a dotted line. */
+    const strokeLines = (
+      lines: { xyz: Float32Array; offsets: Uint32Array },
+      color: number,
+      step: number,
+      R: number,
+      c: number,
+      cl: number,
+      sl: number,
+      cp: number,
+      sp: number,
+    ) => {
+      const { xyz, offsets } = lines;
+      for (let k = 0; k + 1 < offsets.length; k++) {
+        let prevX = 0;
+        let prevY = 0;
+        let prevOn = false;
+        for (let i = offsets[k]!; i < offsets[k + 1]!; i++) {
+          const [X, Y, Z] = project(xyz[i * 3]!, xyz[i * 3 + 1]!, xyz[i * 3 + 2]!, cl, sl, cp, sp);
+          const x = Math.round(c + X * R - 0.5);
+          const y = Math.round(c - Y * R - 0.5);
+          const on = Z > 0.02;
+          if (on && prevOn) line(prevX, prevY, x, y, color, step);
+          prevX = x;
+          prevY = y;
+          prevOn = on;
+        }
+      }
+    };
+
+    /** Bresenham line into the art buffer. */
+    const line = (x0: number, y0: number, x1: number, y1: number, color: number, step: number) => {
+      const dx = Math.abs(x1 - x0);
+      const dy = -Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1;
+      const sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      for (let n = 0; n < 4096; n++) {
+        if (x0 >= 0 && y0 >= 0 && x0 < L && y0 < L && (step === 1 || ((x0 + y0) & 1) === 0)) px32[y0 * L + x0] = color;
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) {
+          err += dy;
+          x0 += sx;
+        }
+        if (e2 <= dx) {
+          err += dx;
+          y0 += sy;
+        }
+      }
     };
 
     const draw = (now: number) => {
