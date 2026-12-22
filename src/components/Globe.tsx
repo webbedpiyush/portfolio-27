@@ -106,6 +106,7 @@ export default function Globe() {
     let fg = "#f2f1ec";
     let accent = "#c6f432";
     let palette = new Uint32Array(TONES);
+    let paper = false;
     let visible = true;
     let raf = 0;
     let last = performance.now();
@@ -124,6 +125,7 @@ export default function Globe() {
       accent = s.getPropertyValue("--accent").trim() || accent;
       const ink = parseColor(fg, [242, 241, 236]);
       const page = parseColor(s.getPropertyValue("--bg"), [11, 11, 10]);
+      paper = page[0] + page[1] + page[2] > 384;
       palette = new Uint32Array(TONES);
       for (let i = 0; i < TONES; i++) {
         const t = i / (TONES - 1);
@@ -196,7 +198,15 @@ export default function Globe() {
           // Daylight: 0 on the night side, 1 in full sun, with a soft terminator.
           const sun = wx * sx + wy * sy + z * sz;
           const day = Math.max(0, Math.min(1, (sun + 0.12) / 0.3));
-          if (mask.land[my * mask.w + mx]) {
+          const isLand = mask.land[my * mask.w + mx];
+          if (paper) {
+            // On paper the tones are ink: the night side and the limb take more of it, the sunlit side less.
+            const night = 1 - day;
+            const shade = 1 - nz;
+            px32[i] = isLand
+              ? dither(px, py, 1.5 + 1.4 * night + 1.2 * shade)
+              : dither(px, py, 0.15 + 0.9 * night + 0.8 * shade);
+          } else if (isLand) {
             px32[i] = dither(px, py, (0.7 + 0.8 * day) * (0.6 + 1.9 * nz) + 0.1);
           } else {
             // The disc is opaque, so nothing behind the planet shows through its sea.
