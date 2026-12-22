@@ -90,16 +90,27 @@ function useReveal(selector: string, deps: unknown[]) {
 }
 
 type Theme = "light" | "dark";
+const THEME_COLOR = { dark: "#0b0b0a", light: "#f5f4ef" } as const;
+
+/** Puts a theme on the page itself, before React renders, so anything reading the CSS colours (the graph, the canvases) sees the new ones. */
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
+  localStorage.setItem("theme", theme);
+}
+
 function useTheme() {
   const [theme, setTheme] = useState<Theme>(() =>
     (document.documentElement.dataset.theme as Theme) ??
     (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"),
   );
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-  const toggle = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+  useEffect(() => applyTheme(theme), [theme]);
+
+  const toggle = useCallback(() => {
+    const next: Theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next);
+    setTheme(next);
+  }, []);
   return [theme, toggle] as const;
 }
 
