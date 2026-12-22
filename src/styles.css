@@ -1254,14 +1254,14 @@ main {
 .row p:not(.stack),
 .article-desc,
 .section-head p,
-.role p,
+.role p:not(.role-note),
 .role li {
   font-family: var(--reading);
   font-optical-sizing: auto;
 }
 .row p:not(.stack),
 .article-desc,
-.role p,
+.role p:not(.role-note),
 .role li {
   font-size: 17px;
   line-height: 1.6;
