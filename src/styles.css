@@ -1245,6 +1245,16 @@ main {
     flex-direction: column;
   }
 }
+/* Theme switch: the browser's own crossfade is replaced by the circle drawn in App.tsx. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

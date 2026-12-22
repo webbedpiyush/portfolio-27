@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import Globe from "@/components/Globe";
 import Sky from "@/components/Sky";
 import Cover from "@/components/Cover";
@@ -106,10 +107,30 @@ function useTheme() {
   );
   useEffect(() => applyTheme(theme), [theme]);
 
+  // The new theme grows out of the toggle as a circle, where the browser can draw a view transition.
   const toggle = useCallback(() => {
     const next: Theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    applyTheme(next);
-    setTheme(next);
+    const commit = () => {
+      applyTheme(next);
+      flushSync(() => setTheme(next));
+    };
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      commit();
+      return;
+    }
+    const button = document.querySelector(".theme-toggle")?.getBoundingClientRect();
+    const x = button ? button.left + button.width / 2 : innerWidth - 40;
+    const y = button ? button.top + button.height / 2 : 36;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const transition = document.startViewTransition(commit);
+    transition.ready
+      .then(() =>
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 650, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+        ),
+      )
+      .catch(() => {});
   }, []);
   return [theme, toggle] as const;
 }
@@ -218,7 +239,7 @@ export default function App() {
             <span>Search</span>
             <kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>
           </button>
-          <button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+          <button className="icon-button theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
             {theme === "dark" ? "☀" : "☾"}
           </button>
         </div>
