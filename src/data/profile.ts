@@ -29,7 +29,7 @@ export const stats = [
   { value: "4", label: "engineers led on a YC-backed squad" },
 ];
 
-export type Cover = "waveform" | "terminal" | "grid" | "channels";
+export type Cover = "waveform" | "terminal" | "grid" | "channels" | "pitch";
 
 export interface Project {
   slug: string;
@@ -40,6 +40,8 @@ export interface Project {
   stack: string[];
   live?: string;
   code?: string;
+  /** A write-up on the devlog. */
+  post?: string;
   video?: string;
   cover?: Cover;
   featured?: boolean;
@@ -68,6 +70,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "Gemini Live API", "WebSockets", "Structured Outputs"],
     live: "https://pitch.piyushtiwari.engineer",
     code: "https://github.com/webbedpiyush/sales-gemini",
+    post: "https://blog.piyushtiwari.engineer/posts/pitchperfect-ai-gemini-live-sales-coach/",
     cover: "waveform",
     featured: true,
   },
@@ -105,6 +108,7 @@ export const projects: Project[] = [
     stack: ["TypeScript", "Canvas 2D", "Inverse kinematics", "Cloudflare Workers"],
     live: "https://hinata.piyushtiwari.engineer",
     code: "https://github.com/webbedpiyush/hinata",
+    post: "https://blog.piyushtiwari.engineer/posts/hinata-procedurally-animated-geckos/",
     video: "/media/hinata.mp4",
     featured: true,
   },
@@ -173,6 +177,30 @@ export const projects: Project[] = [
     live: "https://ghfetch.piyushtiwari.engineer",
     code: "https://github.com/webbedpiyush/easy-ghfetchWeb",
     video: "/media/ghfetch.mp4",
+  },
+];
+
+export interface Hobby {
+  slug: string;
+  title: string;
+  kind: string;
+  tagline: string;
+  description: string;
+  tags: string[];
+  cover: Cover;
+}
+
+// Life outside the editor. Shown in the Hobbies section.
+export const hobbies: Hobby[] = [
+  {
+    slug: "football",
+    title: "Football",
+    kind: "Real Madrid",
+    tagline: "Real Madrid, always.",
+    description:
+      "When I'm not shipping, I'm watching football, and that means Real Madrid. European nights are worth every late kick-off from New Delhi, and no lead is safe until the final whistle at the Bernabéu.",
+    tags: ["Real Madrid", "LaLiga", "Champions League", "¡Hala Madrid!"],
+    cover: "pitch",
   },
 ];
 

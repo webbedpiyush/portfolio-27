@@ -307,6 +307,144 @@ function Audit() {
   );
 }
 
+// Football: a tactics board playing one Real Madrid counter-attack, from the back into the net.
+// Pitch in metres (105 × 68), attacking left to right.
+const HOME: [number, number][] = [
+  [5, 34],
+  [20, 10],
+  [17, 26],
+  [17, 42],
+  [20, 58],
+  [36, 34],
+  [42, 20],
+  [42, 50],
+  [60, 12],
+  [62, 34],
+  [60, 56],
+];
+const AWAY: [number, number][] = [
+  [101, 34],
+  [86, 16],
+  [84, 29],
+  [84, 41],
+  [86, 54],
+  [72, 26],
+  [72, 44],
+];
+// The ball: centre-back, holding midfielder, out to the left winger, a carry, a cross, the finish.
+const BALL: [number, number][] = [
+  [17, 42],
+  [36, 34],
+  [60, 12],
+  [84, 9],
+  [93, 37],
+  [105, 32],
+];
+// When the ball reaches each point, as a fraction of the loop.
+const BALL_AT = [0.08, 0.2, 0.36, 0.56, 0.68, 0.74];
+const LOOP = "8s";
+
+function pitchMotion() {
+  const seg = BALL.slice(1).map(([x, y], i) => Math.hypot(x - BALL[i]![0], y - BALL[i]![1]));
+  const total = seg.reduce((a, b) => a + b, 0);
+  let run = 0;
+  const points = [0, 0, ...seg.map((d) => (run += d) / total)];
+  points[points.length - 1] = 1;
+  return {
+    path: "M" + BALL.map(([x, y]) => `${x} ${y}`).join(" L"),
+    keyPoints: [...points, 1].map((n) => n.toFixed(4)).join(";"),
+    keyTimes: [0, ...BALL_AT, 1].join(";"),
+  };
+}
+const MOTION = pitchMotion();
+
+// A player who makes a run during the move, then jogs back for the next one.
+function Runner({ from, to, leave, arrive }: { from: [number, number]; to: [number, number]; leave: number; arrive: number }) {
+  return (
+    <g>
+      <circle r="2.1" className="home" />
+      <animateMotion
+        dur={LOOP}
+        repeatCount="indefinite"
+        path={`M${from[0]} ${from[1]} L${to[0]} ${to[1]}`}
+        keyPoints="0;0;1;1;0"
+        keyTimes={`0;${leave};${arrive};0.9;1`}
+        calcMode="linear"
+      />
+    </g>
+  );
+}
+
+function Pitch({ live }: { live: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // A still frame mid-move: the cross on its way to the striker.
+      svg.pauseAnimations();
+      svg.setCurrentTime(8 * 0.63);
+      return;
+    }
+    if (live) svg.unpauseAnimations();
+    else svg.pauseAnimations();
+  }, [live]);
+
+  const runners = new Set(["60,12", "62,34"]);
+  return (
+    <div className="cover-pitch">
+      <svg ref={ref} viewBox="-6 -14 117 96" preserveAspectRatio="xMidYMid meet">
+        <g className="lines">
+          <rect x="0" y="0" width="105" height="68" />
+          <line x1="52.5" y1="0" x2="52.5" y2="68" />
+          <circle cx="52.5" cy="34" r="9.15" />
+          <rect x="0" y="13.85" width="16.5" height="40.3" />
+          <rect x="88.5" y="13.85" width="16.5" height="40.3" />
+          <rect x="0" y="24.85" width="5.5" height="18.3" />
+          <rect x="99.5" y="24.85" width="5.5" height="18.3" />
+          <rect x="-2" y="30.34" width="2" height="7.32" />
+          <rect x="105" y="30.34" width="2" height="7.32" />
+        </g>
+        <rect x="105" y="30.34" width="2" height="7.32" className="net">
+          <animate attributeName="opacity" dur={LOOP} repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.74;0.75;0.88;1" />
+        </rect>
+        <path d={MOTION.path} className="move" />
+        {AWAY.map(([x, y]) => (
+          <circle key={`a${x},${y}`} cx={x} cy={y} r="2.1" className="away" />
+        ))}
+        {HOME.filter(([x, y]) => !runners.has(`${x},${y}`)).map(([x, y]) => (
+          <circle key={`h${x},${y}`} cx={x} cy={y} r="2.1" className="home" />
+        ))}
+        <Runner from={[60, 12]} to={[84, 9]} leave={0.36} arrive={0.56} />
+        <Runner from={[62, 34]} to={[93, 37]} leave={0.4} arrive={0.66} />
+        <g>
+          <circle r="1.15" className="ball" />
+          <animateMotion
+            dur={LOOP}
+            repeatCount="indefinite"
+            path={MOTION.path}
+            keyPoints={MOTION.keyPoints}
+            keyTimes={MOTION.keyTimes}
+            calcMode="linear"
+          />
+        </g>
+        <text x="52.5" y="36" className="goal">
+          GOAL
+          <animate attributeName="opacity" dur={LOOP} repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.74;0.76;0.88;0.93;1" />
+        </text>
+      </svg>
+      <div className="cover-row top">
+        <span>Matchday · Bernabéu</span>
+        <span>Counter-attack</span>
+      </div>
+      <div className="cover-row bottom">
+        <span>4-3-3</span>
+        <span className="gold">¡Hala Madrid!</span>
+      </div>
+    </div>
+  );
+}
+
 function Video({ src, title }: { src: string; title: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
@@ -362,7 +500,7 @@ function useInView<T extends Element>() {
   return [ref, inView, seen] as const;
 }
 
-export default function Cover({ project }: { project: Project }) {
+export default function Cover({ project }: { project: Pick<Project, "title" | "video" | "cover"> }) {
   const [ref, inView, seen] = useInView<HTMLDivElement>();
   if (project.video) return <div className="cover">{<Video src={project.video} title={project.title} />}</div>;
   return (
@@ -371,6 +509,7 @@ export default function Cover({ project }: { project: Project }) {
       {project.cover === "terminal" && <Search live={inView} />}
       {project.cover === "grid" && <Grid live={inView} />}
       {project.cover === "channels" && <Audit />}
+      {project.cover === "pitch" && <Pitch live={inView} />}
     </div>
   );
 }

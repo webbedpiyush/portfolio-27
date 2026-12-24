@@ -5,13 +5,14 @@ import Sky from "@/components/Sky";
 import Cover from "@/components/Cover";
 import Activity from "@/components/Activity";
 import CommandMenu, { type Command } from "@/components/CommandMenu";
-import { education, experience, lab, languages, profile, projects, skills, stats, studioPosts } from "@/data/profile";
+import { education, experience, hobbies, lab, languages, profile, projects, skills, stats, studioPosts } from "@/data/profile";
 import type { Article } from "@/lib/feed";
 
 const SECTIONS = [
   { id: "work", label: "Work" },
   { id: "writing", label: "Writing" },
   { id: "career", label: "Career" },
+  { id: "hobbies", label: "Hobbies" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -213,6 +214,7 @@ export default function App() {
     { id: "work", label: "Work", count: projects.length },
     { id: "writing", label: "Writing", count: articles ? articles.length + studioPosts.length : undefined },
     { id: "career", label: "Career" },
+    { id: "hobbies", label: "Hobbies" },
     { id: "contact", label: "Contact" },
   ];
 
@@ -340,6 +342,11 @@ export default function App() {
                         {p.code && (
                           <a href={p.code} target="_blank" rel="noopener">
                             Code <Arrow />
+                          </a>
+                        )}
+                        {p.post && (
+                          <a href={p.post} target="_blank" rel="noopener">
+                            Write-up <Arrow />
                           </a>
                         )}
                       </div>
@@ -490,6 +497,30 @@ export default function App() {
                 </ul>
               </div>
             </aside>
+          </div>
+        </section>
+
+        <section id="hobbies" className="section">
+          <header className="section-head">
+            <h2>Off the clock</h2>
+            <p>What I do when I'm not shipping.</p>
+          </header>
+          <div className="hobbies">
+            {hobbies.map((h) => (
+              <article key={h.slug} className="row featured">
+                <div className="row-meta">
+                  <span className="status live">{h.title}</span>
+                  <span>{h.kind}</span>
+                </div>
+                <div className="row-main">
+                  <h4>{h.title}</h4>
+                  <p className="standfirst">{h.tagline}</p>
+                  <p>{h.description}</p>
+                  <p className="stack">{h.tags.join(" · ")}</p>
+                </div>
+                <Cover project={h} />
+              </article>
+            ))}
           </div>
         </section>
 

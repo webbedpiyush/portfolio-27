@@ -1131,6 +1131,77 @@ main {
   color: var(--accent);
 }
 
+/* Football: a tactics board on a mown pitch */
+.cover-pitch {
+  background: repeating-linear-gradient(90deg, #2c5a36 0 9%, #295432 9% 18%);
+}
+.cover-pitch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cover-pitch .lines {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 0.45;
+}
+.cover-pitch .move {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 0.5;
+  stroke-dasharray: 1.6 1.4;
+}
+.cover-pitch .home {
+  fill: #f6f5f0;
+  stroke: #c9a227;
+  stroke-width: 0.6;
+}
+.cover-pitch .away {
+  fill: rgb(10 20 14 / 0.55);
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 0.4;
+}
+.cover-pitch .ball {
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 0.35;
+}
+.cover-pitch .net {
+  fill: #e2b93b;
+  opacity: 0;
+}
+.cover-pitch .goal {
+  font: 400 11px var(--serif);
+  letter-spacing: 0.06em;
+  fill: #fff;
+  /* A turf-coloured outline lifts the word off the lines and players under it. */
+  stroke: #24492c;
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  opacity: 0;
+}
+.cover-pitch .cover-row {
+  position: absolute;
+  left: clamp(16px, 5.5cqw, 26px);
+  right: clamp(16px, 5.5cqw, 26px);
+  color: rgb(255 255 255 / 0.78);
+}
+.cover-pitch .cover-row.top {
+  top: clamp(14px, 4.5cqw, 22px);
+}
+.cover-pitch .cover-row.bottom {
+  bottom: clamp(14px, 4.5cqw, 22px);
+}
+.cover-pitch .gold {
+  color: #e9c75a;
+}
+.hobbies {
+  border-top: 1px solid var(--line);
+}
+
 /* Small cards (phones, narrow columns): keep what matters. */
 @container (max-width: 400px) {
   .call-line {
