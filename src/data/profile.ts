@@ -13,7 +13,7 @@ export const profile = {
   bio: "Full-stack engineer leaning backend. At Attack Capital (YC) I helped take a healthcare product from MVP to $500K ARR in six months, then led the squad that kept it running. Outside work I write Rust for fun, build things with LLMs, and keep a devlog.",
   links: {
     github: "https://github.com/webbedpiyush",
-    linkedin: "https://www.linkedin.com/in/piyush-tiwari-89543b260/",
+    linkedin: "https://www.linkedin.com/in/piyushtiwarihq/",
     x: "https://x.com/piyushhcodes",
     blog: "https://blog.piyushtiwari.engineer",
     source: "https://github.com/webbedpiyush/portfolio-27",
