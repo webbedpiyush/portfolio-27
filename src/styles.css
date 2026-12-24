@@ -1727,16 +1727,44 @@ h4.with-badge img {
   .lab li + li {
     border-top: 1px solid var(--line);
   }
+  /* Date on top, then the title with its arrow, then the description across the full width. */
   .articles a {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding: 22px 0;
   }
-  .articles time,
-  .article-desc {
+  .articles time {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  .article-title {
+    grid-row: 2;
     grid-column: 1;
+    font-size: 1.45rem;
+    line-height: 1.18;
   }
   .articles .arrow {
     grid-row: 2;
     grid-column: 2;
+    align-self: start;
+    margin-top: 5px;
+    width: 18px;
+    height: 18px;
+  }
+  .article-desc {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    font-size: 15.5px;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  /* The latest three of each list; the "All posts" link below each one leads to the rest. */
+  .articles li:nth-child(n + 4) {
+    display: none;
   }
   .role {
     grid-template-columns: 1fr;

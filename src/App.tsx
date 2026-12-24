@@ -411,6 +411,11 @@ export default function App() {
               </li>
             ))}
           </ol>
+          <p className="more-link">
+            <a href={profile.links.blog} target="_blank" rel="noopener">
+              All posts on the devlog <Arrow />
+            </a>
+          </p>
           <h3 className="sub-head">Distribution Studio</h3>
           <ol className="articles">
             {studioPosts.map((a) => (
