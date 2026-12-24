@@ -108,6 +108,19 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    slug: "hinata",
+    title: "hinata",
+    year: "2026",
+    tagline: "Geckos that animate themselves",
+    description:
+      "Procedurally animated geckos on a sunlit rock, with no sprites or keyframes. Each one is a constrained spine steered by a behaviour state machine; feet plant and step with two-bone IK, a diagonal trot emerges from one gait rule, and they bask in drifting light, stalk the flies you drop and wake up at night.",
+    stack: ["TypeScript", "Canvas 2D", "Inverse kinematics", "Cloudflare Workers"],
+    live: "https://hinata.piyushtiwari.engineer",
+    code: "https://github.com/webbedpiyush/hinata",
+    video: "/media/hinata.mp4",
+    featured: true,
+  },
+  {
     slug: "voice-ai",
     title: "Voice AI",
     year: "2024",
