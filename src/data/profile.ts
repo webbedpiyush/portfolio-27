@@ -188,6 +188,8 @@ export interface Hobby {
   description: string;
   tags: string[];
   cover: Cover;
+  /** Show Real Madrid's live score or next match. */
+  matchday?: boolean;
 }
 
 // Life outside the editor. Shown in the Hobbies section.
@@ -201,6 +203,7 @@ export const hobbies: Hobby[] = [
       "When I'm not shipping, I'm watching football, and that means Real Madrid. European nights are worth every late kick-off from New Delhi, and no lead is safe until the final whistle at the Bernabéu.",
     tags: ["Real Madrid", "LaLiga", "Champions League", "¡Hala Madrid!"],
     cover: "pitch",
+    matchday: true,
   },
 ];
 

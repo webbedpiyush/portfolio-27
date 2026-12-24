@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import Globe from "@/components/Globe";
 import Sky from "@/components/Sky";
 import Cover from "@/components/Cover";
+import Matchday from "@/components/Matchday";
 import Activity from "@/components/Activity";
 import CommandMenu, { type Command } from "@/components/CommandMenu";
 import { education, experience, hobbies, lab, languages, profile, projects, skills, stats, studioPosts } from "@/data/profile";
@@ -517,6 +518,7 @@ export default function App() {
                   <p className="standfirst">{h.tagline}</p>
                   <p>{h.description}</p>
                   <p className="stack">{h.tags.join(" · ")}</p>
+                  {h.matchday && <Matchday />}
                 </div>
                 <Cover project={h} />
               </article>

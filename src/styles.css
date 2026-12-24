@@ -1201,6 +1201,64 @@ main {
 .hobbies {
   border-top: 1px solid var(--line);
 }
+/* Real Madrid's live score, last result or next match */
+.matchday {
+  margin-top: 8px;
+  max-width: 34rem;
+  border: 1px solid var(--line);
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+}
+.matchday[data-state="live"],
+.matchday[data-state="half-time"] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.md-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.md-row > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.md-foot {
+  color: var(--faint);
+}
+.md-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  font: 400 clamp(1.35rem, 2vw, 1.6rem) / 1.1 var(--serif);
+}
+.md-teams span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.md-teams span:last-child {
+  text-align: right;
+}
+.md-teams span[data-us="true"] {
+  color: var(--fg);
+}
+.md-teams b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.matchday[data-state="live"] .md-teams b {
+  color: var(--accent);
+}
 
 /* Small cards (phones, narrow columns): keep what matters. */
 @container (max-width: 400px) {
