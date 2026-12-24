@@ -190,6 +190,8 @@ export interface Hobby {
   cover: Cover;
   /** Show Real Madrid's live score or next match. */
   matchday?: boolean;
+  /** A small image beside the title, such as a club crest. */
+  badge?: { src: string; alt: string };
 }
 
 // Life outside the editor. Shown in the Hobbies section.
@@ -204,6 +206,7 @@ export const hobbies: Hobby[] = [
     tags: ["Real Madrid", "LaLiga", "Champions League", "¡Hala Madrid!"],
     cover: "pitch",
     matchday: true,
+    badge: { src: "/media/real-madrid.svg", alt: "Real Madrid crest" },
   },
 ];
 

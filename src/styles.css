@@ -1235,20 +1235,59 @@ main {
 .md-teams {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   font: 400 clamp(1.35rem, 2vw, 1.6rem) / 1.1 var(--serif);
 }
-.md-teams span {
+.md-teams > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   color: var(--muted);
+}
+.md-teams > span:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+.md-teams .md-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.md-teams span:last-child {
-  text-align: right;
+.md-teams .crest {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
-.md-teams span[data-us="true"] {
+@media (max-width: 640px) {
+  .matchday {
+    padding: 14px;
+  }
+  .md-teams {
+    gap: 10px;
+    font-size: 1.15rem;
+  }
+  .md-teams > span {
+    gap: 7px;
+  }
+  .md-teams .crest {
+    width: 22px;
+    height: 22px;
+  }
+}
+h4.with-badge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+h4.with-badge img {
+  width: clamp(34px, 3.2vw, 44px);
+  height: auto;
+}
+.md-teams > span[data-us="true"] {
   color: var(--fg);
 }
 .md-teams b {

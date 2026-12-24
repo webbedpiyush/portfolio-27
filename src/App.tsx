@@ -514,7 +514,19 @@ export default function App() {
                   <span>{h.kind}</span>
                 </div>
                 <div className="row-main">
-                  <h4>{h.title}</h4>
+                  <h4 className="with-badge">
+                    {h.title}
+                    {h.badge && (
+                      <img
+                        src={h.badge.src}
+                        alt={h.badge.alt}
+                        width={44}
+                        height={44}
+                        // If the image ever fails, drop it rather than set its alt text in heading type.
+                        onError={(e) => (e.currentTarget.hidden = true)}
+                      />
+                    )}
+                  </h4>
                   <p className="standfirst">{h.tagline}</p>
                   <p>{h.description}</p>
                   <p className="stack">{h.tags.join(" · ")}</p>

@@ -17,7 +17,8 @@ async function madrid(request: Request, env: Env, ctx: ExecutionContext): Promis
       status,
       headers: { "content-type": "application/json", "cache-control": status === 200 ? "public, max-age=30" : "no-store" },
     });
-  const cache = await caches.open("madrid");
+  // Versioned, so a change to the answer's shape takes effect at once instead of after the old copy expires.
+  const cache = await caches.open("madrid-v2");
   const key = new Request(new URL("/api/madrid", request.url).toString());
   const hit = await cache.match(key);
   if (hit && Number(hit.headers.get("x-fresh-until")) > Date.now()) return reply(await hit.text());

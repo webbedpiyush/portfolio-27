@@ -12,6 +12,8 @@ export interface Fixture {
   away: string;
   score: [number | null, number | null];
   madridHome: boolean;
+  homeCrest: string | null;
+  awayCrest: string | null;
 }
 
 export interface Matchday {
@@ -24,6 +26,7 @@ interface ApiTeam {
   id?: number;
   name?: string;
   shortName?: string;
+  crest?: string;
 }
 interface ApiMatch {
   utcDate: string;
@@ -54,6 +57,15 @@ export function matchesUrl(now = new Date()) {
 }
 
 const team = (t?: ApiTeam) => t?.shortName || t?.name || "TBD";
+// Real Madrid's crest is served from the site itself; other clubs' come from football-data.org's crest host,
+// as PNGs: their SVGs carry a faint background square that shows on a dark page, the PNGs are transparent.
+export const MADRID_CREST = "/media/real-madrid.svg";
+const CREST_HOST = "https://crests.football-data.org/";
+const crest = (t?: ApiTeam) => {
+  if (t?.id === TEAM_ID) return MADRID_CREST;
+  if (t?.id) return `${CREST_HOST}${t.id}.png`;
+  return t?.crest?.startsWith(CREST_HOST) ? t.crest : null;
+};
 
 function fixture(m: ApiMatch, state: Fixture["state"]): Fixture {
   const minute = Number(m.minute);
@@ -66,6 +78,8 @@ function fixture(m: ApiMatch, state: Fixture["state"]): Fixture {
     away: team(m.awayTeam),
     score: [m.score?.fullTime?.home ?? null, m.score?.fullTime?.away ?? null],
     madridHome: m.homeTeam?.id === TEAM_ID,
+    homeCrest: crest(m.homeTeam),
+    awayCrest: crest(m.awayTeam),
   };
 }
 

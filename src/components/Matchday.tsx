@@ -35,6 +35,13 @@ function result(f: Fixture) {
   return us > them ? "Win" : us < them ? "Loss" : "Draw";
 }
 
+// A club crest beside its name; the name carries the meaning, so the image is decorative.
+function Crest({ src }: { src: string | null }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return null;
+  return <img className="crest" src={src} alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+}
+
 function Board({ f, label, right, foot }: { f: Fixture; label: string; right: string; foot?: string }) {
   const playing = f.state === "live" || f.state === "half-time";
   const scored = f.score[0] !== null && f.score[1] !== null;
@@ -48,9 +55,15 @@ function Board({ f, label, right, foot }: { f: Fixture; label: string; right: st
         <span>{right}</span>
       </div>
       <div className="md-teams">
-        <span data-us={f.madridHome}>{f.home}</span>
+        <span data-us={f.madridHome}>
+          <Crest src={f.homeCrest} />
+          <span className="md-name">{f.home}</span>
+        </span>
         <b>{scored ? `${f.score[0]} – ${f.score[1]}` : "vs"}</b>
-        <span data-us={!f.madridHome}>{f.away}</span>
+        <span data-us={!f.madridHome}>
+          <span className="md-name">{f.away}</span>
+          <Crest src={f.awayCrest} />
+        </span>
       </div>
       {foot && <div className="md-row md-foot">{foot}</div>}
     </div>
