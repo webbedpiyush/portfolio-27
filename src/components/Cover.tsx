@@ -81,68 +81,186 @@ function Call({ live }: { live: boolean }) {
   );
 }
 
-function Score() {
-  const rows = [
-    ["robots.txt allows GPTBot", "pass"],
-    ["llms.txt present", "pass"],
-    ["Structured data", "warn"],
-    ["Server-rendered content", "pass"],
-    ["Canonical tags", "pass"],
-  ];
+// Queries the search cover types, with what the index returns for each.
+const QUERIES: { q: string; ms: string; hits: [string, number][] }[] = [
+  {
+    q: "rust ownership",
+    ms: "0.41",
+    hits: [
+      ["Rust (programming language)", 0.94],
+      ["Ownership (computer science)", 0.81],
+      ["Affine type system", 0.62],
+    ],
+  },
+  {
+    q: "bzip2 compression",
+    ms: "0.37",
+    hits: [
+      ["Bzip2", 0.97],
+      ["Burrows–Wheeler transform", 0.78],
+      ["Huffman coding", 0.55],
+    ],
+  },
+  {
+    q: "inverted index",
+    ms: "0.29",
+    hits: [
+      ["Inverted index", 0.96],
+      ["Search engine indexing", 0.84],
+      ["Tf–idf", 0.67],
+    ],
+  },
+];
+const HOLD = 34; // steps a query's results stay up before the next is typed
+
+// Where the typing is at a given step: which query, and how much of it is typed.
+function searchAt(step: number) {
+  const cycle = QUERIES.reduce((n, q) => n + q.q.length + HOLD, 0);
+  let t = step % cycle;
+  for (let i = 0; i < QUERIES.length; i++) {
+    const len = QUERIES[i]!.q.length;
+    if (t < len + HOLD) return { i, typed: Math.min(t, len) };
+    t -= len + HOLD;
+  }
+  return { i: 0, typed: 0 };
+}
+
+function Search({ live }: { live: boolean }) {
+  // Start with the first query typed out, so the still cover reads complete.
+  const [step, setStep] = useState(QUERIES[0]!.q.length);
+  useEffect(() => {
+    if (!live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setStep((s) => s + 1), 80);
+    return () => clearInterval(id);
+  }, [live]);
+  const { i, typed } = searchAt(step);
+  const query = QUERIES[i]!;
+  const done = typed === query.q.length;
+  // While the next query is typed, the last one's hits stay up, dimmed.
+  const shown = done ? query : QUERIES[(i + QUERIES.length - 1) % QUERIES.length]!;
+
   return (
-    <div className="cover-score">
-      <div className="gauge">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="50" pathLength="100" className="track" />
-          <circle cx="60" cy="60" r="50" pathLength="100" className="value" strokeDasharray="87 100" />
-        </svg>
-        <b>87</b>
-        <small>GEO score</small>
+    <div className="cover-search">
+      <div className="cover-row">
+        <span>enwiki · 20,000+ articles</span>
+        <span>inverted index</span>
       </div>
-      <ul>
-        {rows.map(([label, state]) => (
-          <li key={label} data-state={state}>
-            <i />
-            {label}
+      <div className="query">
+        <span className="prompt">search</span>
+        {query.q.slice(0, typed)}
+        <span className="caret" />
+      </div>
+      <ol className="hits" key={shown.q} data-stale={!done}>
+        {shown.hits.map(([title, score], r) => (
+          <li key={title} style={{ "--i": r } as CSSProperties}>
+            <span className="rank">{r + 1}</span>
+            <span className="title">{title}</span>
+            <b style={{ "--w": score } as CSSProperties} />
+            <em>{score.toFixed(2)}</em>
           </li>
         ))}
-      </ul>
+      </ol>
+      <div className="cover-row">
+        <span>{done ? `3 hits in ${query.ms} ms` : "searching…"}</span>
+        <span className="accent">Rayon · 8 threads</span>
+      </div>
     </div>
   );
 }
 
-function Terminal() {
-  return (
-    <div className="cover-terminal">
-      <p>
-        <span className="prompt">$</span> search "rust ownership"
-      </p>
-      <p className="dim">indexed 20,000+ articles · parallel</p>
-      <p>
-        <span className="hit">1.</span> Rust (programming language) <span className="dim">&lt; 1 ms</span>
-      </p>
-      <p>
-        <span className="hit">2.</span> Memory safety <span className="dim">&lt; 1 ms</span>
-      </p>
-      <p>
-        <span className="hit">3.</span> Affine type system <span className="dim">&lt; 1 ms</span>
-      </p>
-      <p>
-        <span className="prompt">$</span> <span className="caret" />
-      </p>
-    </div>
-  );
+// ExoShell: agents rent sandboxes on a grid and pay per run.
+const CELLS = 40;
+const AGENTS = ["7f2a", "c91e", "04bd", "e3a7", "5d10", "a8f3"];
+interface Run {
+  id: number;
+  agent: string;
+  cell: number;
+  cost: number;
+}
+interface GridState {
+  t: number;
+  seed: number;
+  until: number[]; // per cell: the tick its current run ends
+  ledger: Run[];
+  runs: number;
+  spent: number;
 }
 
-function Grid() {
-  const cells = Array.from({ length: 96 }, (_, i) => {
-    const on = (i * 37) % 11 < 3;
-    return <span key={i} data-on={on} style={{ animationDelay: `${(i * 0.137) % 3}s` }} />;
-  });
+function nextRun(s: GridState): GridState {
+  let seed = s.seed;
+  const rand = () => (seed = (seed * 48271) % 2147483647);
+  const t = s.t + 1;
+  const idle = s.until.map((u, c) => (u <= t ? c : -1)).filter((c) => c >= 0);
+  const cell = idle[rand() % idle.length] ?? 0;
+  const run = {
+    id: s.runs,
+    agent: AGENTS[rand() % AGENTS.length]!,
+    cell,
+    cost: (1 + (rand() % 9)) / 1000,
+  };
+  const until = s.until.slice();
+  until[cell] = t + 8 + (rand() % 9);
+  return {
+    t,
+    seed,
+    until,
+    ledger: [run, ...s.ledger].slice(0, 4),
+    runs: s.runs + 1,
+    spent: s.spent + run.cost,
+  };
+}
+
+function startGrid(): GridState {
+  let s: GridState = {
+    t: 0,
+    seed: 20260,
+    until: Array(CELLS).fill(0),
+    ledger: [],
+    runs: 0,
+    spent: 0,
+  };
+  for (let k = 0; k < 16; k++) s = nextRun(s); // open on a grid that is already busy
+  return { ...s, runs: s.runs + 1263, spent: s.spent + 5.81 };
+}
+
+function Grid({ live }: { live: boolean }) {
+  const [s, setS] = useState(startGrid);
+  useEffect(() => {
+    if (!live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setS(nextRun), 900);
+    return () => clearInterval(id);
+  }, [live]);
+  const running = s.until.filter((u) => u > s.t).length;
+
   return (
-    <div className="cover-grid">
-      <div className="cells">{cells}</div>
-      <div className="cover-caption">agent paid in USDC · sandbox ready</div>
+    <div className="cover-exo">
+      <div className="cover-row">
+        <span>Sandbox grid · Arc</span>
+        <span>x402 · USDC</span>
+      </div>
+      <div className="exo-body">
+        <div className="cells">
+          {s.until.map((u, c) => (
+            <span key={c} data-on={u > s.t} />
+          ))}
+        </div>
+        <ol className="ledger">
+          {s.ledger.map((r) => (
+            <li key={r.id}>
+              <span>
+                {r.agent} <i>→</i> sbx-{String(r.cell).padStart(2, "0")}
+              </span>
+              <em>{r.cost.toFixed(3)}</em>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="cover-row">
+        <span>
+          {running} running · {s.runs.toLocaleString("en-US")} runs
+        </span>
+        <span className="accent">{s.spent.toFixed(3)} USDC paid</span>
+      </div>
     </div>
   );
 }
@@ -250,9 +368,8 @@ export default function Cover({ project }: { project: Project }) {
   return (
     <div ref={ref} className="cover" data-in={inView} data-seen={seen} aria-hidden="true">
       {project.cover === "waveform" && <Call live={inView} />}
-      {project.cover === "score" && <Score />}
-      {project.cover === "terminal" && <Terminal />}
-      {project.cover === "grid" && <Grid />}
+      {project.cover === "terminal" && <Search live={inView} />}
+      {project.cover === "grid" && <Grid live={inView} />}
       {project.cover === "channels" && <Audit />}
     </div>
   );

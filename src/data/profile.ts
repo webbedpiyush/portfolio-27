@@ -29,7 +29,7 @@ export const stats = [
   { value: "4", label: "engineers led on a YC-backed squad" },
 ];
 
-export type Cover = "waveform" | "score" | "terminal" | "grid" | "channels";
+export type Cover = "waveform" | "terminal" | "grid" | "channels";
 
 export interface Project {
   slug: string;
@@ -69,18 +69,6 @@ export const projects: Project[] = [
     live: "https://pitch.piyushtiwari.engineer",
     code: "https://github.com/webbedpiyush/sales-gemini",
     cover: "waveform",
-    featured: true,
-  },
-  {
-    slug: "clonvo",
-    title: "Clonvo",
-    year: "2026",
-    tagline: "Score any URL for search and AI",
-    description:
-      "A generative engine optimization auditor. An SSRF-protected fetcher pulls 100+ DOM nodes, scores LLM crawlability against 95 criteria and streams results to the UI over Server-Sent Events, with quotas and rate limiting in Postgres.",
-    stack: ["Next.js", "Drizzle ORM", "PostgreSQL", "SSE"],
-    code: "https://github.com/webbedpiyush/clonvo-public",
-    cover: "score",
     featured: true,
   },
   {

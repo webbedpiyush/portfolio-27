@@ -748,81 +748,6 @@ main {
   right: 24px;
   bottom: 22px;
 }
-.cover-score {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(20px, 4vw, 48px);
-  padding: 32px;
-}
-.gauge {
-  position: relative;
-  width: clamp(120px, 14vw, 170px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-}
-.gauge svg {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-.gauge circle {
-  fill: none;
-  stroke-width: 7;
-}
-.gauge .track {
-  stroke: var(--line);
-}
-.gauge .value {
-  stroke: var(--accent);
-  stroke-linecap: round;
-}
-.gauge b {
-  font: 400 3.4rem/1 var(--serif);
-}
-.gauge small {
-  position: absolute;
-  bottom: 28%;
-  font: 400 10px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--faint);
-}
-.cover-score ul {
-  display: grid;
-  gap: 10px;
-  font: 400 13px var(--mono);
-  color: var(--muted);
-}
-.cover-score li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.cover-score i {
-  width: 8px;
-  height: 8px;
-  border-radius: 0;
-  background: var(--accent);
-}
-.cover-score li[data-state="warn"] i {
-  background: #f5a524;
-}
-.cover-terminal {
-  padding: 32px;
-  font: 400 14px/1.9 var(--mono);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.cover-terminal .prompt,
-.cover-terminal .hit {
-  color: var(--accent);
-}
-.cover-terminal .dim {
-  color: var(--faint);
-}
 .caret {
   display: inline-block;
   width: 9px;
@@ -834,32 +759,14 @@ main {
 @keyframes blink {
   50% { opacity: 0; }
 }
-.cover-grid .cells {
-  position: absolute;
-  inset: 64px 24px 24px;
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  gap: 6px;
-}
-.cover-grid .cells span {
-  border-radius: 0;
-  border: 1px solid var(--line);
-}
-.cover-grid .cells span[data-on="true"] {
-  background: var(--accent);
-  border-color: transparent;
-  animation: flicker 3s ease-in-out infinite;
-}
-@keyframes flicker {
-  0%, 100% { opacity: 0.25; }
-  40%, 60% { opacity: 1; }
-}
 /* Drawn covers that fill the card: a header row, a body that takes the rest, a footer row. */
 .cover {
   container-type: inline-size;
 }
 .cover-call,
-.cover-audit {
+.cover-audit,
+.cover-search,
+.cover-exo {
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 4.5cqw, 20px);
@@ -1092,10 +999,158 @@ main {
   opacity: 1;
 }
 
+/* Rust search engine: queries typed into the index, ranked hits back */
+.cover-search .query {
+  font: 400 15px/1 var(--mono);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.cover-search .prompt {
+  color: var(--accent);
+  margin-right: 10px;
+}
+.cover-search .prompt::after {
+  content: " ›";
+  color: var(--faint);
+}
+.cover-search .caret {
+  margin-left: 2px;
+  width: 8px;
+  height: 15px;
+  vertical-align: 0;
+}
+.cover-search .hits {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.cover-search .hits li {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) 4.5em 2.6em;
+  align-items: center;
+  gap: 12px;
+  font: 400 12px var(--mono);
+  color: var(--muted);
+  animation: hit-in 0.35s var(--ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.cover-search .hits[data-stale="true"] {
+  opacity: 0.3;
+  transition: opacity 0.25s ease;
+}
+.cover-search .rank {
+  color: var(--faint);
+}
+.cover-search .title {
+  font: 400 1.05rem/1.2 var(--serif);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cover-search .hits b {
+  height: 6px;
+  background: linear-gradient(
+    to right,
+    var(--accent) calc(var(--w) * 100%),
+    var(--line) 0
+  );
+}
+.cover-search em {
+  font-style: normal;
+  text-align: right;
+  color: var(--fg);
+}
+@keyframes hit-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ExoShell: a grid of rentable sandboxes and the payments for them */
+.exo-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(14px, 5cqw, 26px);
+}
+.exo-body .cells {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 5px;
+}
+.exo-body .cells span {
+  border: 1px solid var(--line);
+  transition:
+    background-color 0.5s ease,
+    border-color 0.5s ease;
+}
+.exo-body .cells span[data-on="true"] {
+  background: var(--accent);
+  border-color: transparent;
+  transition-duration: 0.12s;
+}
+.ledger {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  align-content: stretch;
+  border-left: 1px solid var(--line);
+  padding-left: clamp(12px, 4cqw, 20px);
+}
+.ledger li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font: 400 11.5px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.ledger li:last-child {
+  border-bottom: 0;
+}
+.ledger li:first-child {
+  color: var(--fg);
+  animation: hit-in 0.4s var(--ease) both;
+}
+.ledger i {
+  font-style: normal;
+  color: var(--faint);
+}
+.ledger em {
+  font-style: normal;
+  color: var(--accent);
+}
+
 /* Small cards (phones, narrow columns): keep what matters. */
 @container (max-width: 400px) {
   .call-line {
     display: none;
+  }
+  .cover-search .hits li {
+    grid-template-columns: 1.2em minmax(0, 1fr) 2.4em;
+    gap: 10px;
+  }
+  .cover-search .hits b {
+    display: none;
+  }
+  .cover-search .title {
+    font-size: 0.98rem;
+  }
+  .ledger li {
+    font-size: 10.5px;
+  }
+  .exo-body .cells {
+    gap: 4px;
   }
   .cover-audit li {
     grid-template-columns: 5.8em minmax(0, 1fr) 1.8em;
@@ -1118,7 +1173,9 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .track .reel,
-  .meter i {
+  .meter i,
+  .cover-search .hits li,
+  .ledger li:first-child {
     animation: none;
   }
   .meter b,
