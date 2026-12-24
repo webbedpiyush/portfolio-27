@@ -29,7 +29,7 @@ export const stats = [
   { value: "4", label: "engineers led on a YC-backed squad" },
 ];
 
-export type Cover = "waveform" | "terminal" | "grid" | "channels" | "pitch";
+export type Cover = "waveform" | "terminal" | "grid" | "channels" | "pitch" | "prompter";
 
 export interface Project {
   slug: string;
@@ -48,6 +48,18 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    slug: "promptu",
+    title: "Promptu",
+    year: "2026",
+    tagline: "An invisible teleprompter for calls and recordings",
+    description:
+      "A teleprompter that sits under your camera so you keep eye contact while you read. On Windows and macOS it stays out of screen shares, screenshots and recordings (WDA_EXCLUDEFROMCAPTURE, sharingType = .none). On a MacBook it docks into the notch as a non-activating panel, so pausing it never pulls focus from Zoom or Keynote. Scripts are Markdown files with [cues], scrolling at a set words per minute, with global shortcuts and a tray menu. One codebase ships installers for macOS, Windows and Linux from CI.",
+    stack: ["Rust", "Tauri 2", "TypeScript", "AppKit / Win32", "GitHub Actions"],
+    code: "https://github.com/webbedpiyush/promptu",
+    cover: "prompter",
+    featured: true,
+  },
   {
     slug: "distribution-studio",
     title: "Distribution Studio",

@@ -445,6 +445,56 @@ function Pitch({ live }: { live: boolean }) {
   );
 }
 
+// Promptu: your screen shows the script scrolling under the notch; the shared screen shows nothing.
+const SCRIPT: { text: string; kind?: "cue" | "head" }[] = [
+  { text: "# Intro", kind: "head" },
+  { text: "Hi all, thanks for joining." },
+  { text: "[look at the lens]", kind: "cue" },
+  { text: "Three things to cover today." },
+  { text: "First, where we are on launch." },
+  { text: "(pause)", kind: "cue" },
+  { text: "# Numbers", kind: "head" },
+  { text: "Signups doubled in March." },
+  { text: "[slide 4]", kind: "cue" },
+  { text: "Churn is down to 2%." },
+];
+
+function Prompter({ live }: { live: boolean }) {
+  const lines = [...SCRIPT, ...SCRIPT];
+  return (
+    <div className="cover-prompter" data-live={live}>
+      <div className="cover-row">
+        <span>Prompter · 150 wpm</span>
+        <span className="accent">Hidden from share</span>
+      </div>
+      <div className="screens">
+        <figure className="screen">
+          <i className="notch" />
+          <div className="panel">
+            <div className="script">
+              {lines.map((l, i) => (
+                <span key={i} data-kind={l.kind}>
+                  {l.text}
+                </span>
+              ))}
+            </div>
+            <b className="progress" />
+          </div>
+          <figcaption>Your screen</figcaption>
+        </figure>
+        <figure className="screen shared">
+          <i className="notch" />
+          <figcaption>What the call sees</figcaption>
+        </figure>
+      </div>
+      <div className="cover-row">
+        <span>⌃⌥ Space · pause</span>
+        <span>macOS · Windows · Linux</span>
+      </div>
+    </div>
+  );
+}
+
 function Video({ src, title }: { src: string; title: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
@@ -510,6 +560,7 @@ export default function Cover({ project }: { project: Pick<Project, "title" | "v
       {project.cover === "grid" && <Grid live={inView} />}
       {project.cover === "channels" && <Audit />}
       {project.cover === "pitch" && <Pitch live={inView} />}
+      {project.cover === "prompter" && <Prompter live={inView} />}
     </div>
   );
 }
