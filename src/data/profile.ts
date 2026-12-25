@@ -54,8 +54,9 @@ export const projects: Project[] = [
     year: "2026",
     tagline: "An invisible teleprompter for calls and recordings",
     description:
-      "A teleprompter that sits under your camera so you keep eye contact while you read. On Windows and macOS it stays out of screen shares, screenshots and recordings (WDA_EXCLUDEFROMCAPTURE, sharingType = .none). On a MacBook it docks into the notch as a non-activating panel, so pausing it never pulls focus from Zoom or Keynote. Scripts are Markdown files with [cues], scrolling at a set words per minute, with global shortcuts and a tray menu. One codebase ships installers for macOS, Windows and Linux from CI.",
+      "A teleprompter that sits under your camera so you keep eye contact while you read. On Windows and macOS it stays out of screen shares, screenshots and recordings (WDA_EXCLUDEFROMCAPTURE, sharingType = .none). On a MacBook it docks into the notch as a non-activating panel, so pausing it never pulls focus from Zoom or Keynote. Scripts are Markdown files with [cues], scrolling at a set words per minute, with global shortcuts and a tray menu. One codebase ships installers for macOS, Windows and Linux from CI, and the landing page has a live demo that flips between your screen and what the call sees.",
     stack: ["Rust", "Tauri 2", "TypeScript", "AppKit / Win32", "GitHub Actions"],
+    live: "https://promptu.piyushtiwari.engineer",
     code: "https://github.com/webbedpiyush/promptu",
     cover: "prompter",
     featured: true,
