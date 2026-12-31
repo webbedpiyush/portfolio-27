@@ -58,6 +58,7 @@ export const projects: Project[] = [
     stack: ["Rust", "Tauri 2", "TypeScript", "AppKit / Win32", "GitHub Actions"],
     live: "https://promptu.piyushtiwari.engineer",
     code: "https://github.com/webbedpiyush/promptu",
+    post: "https://blog.piyushtiwari.engineer/posts/promptu-invisible-teleprompter/",
     cover: "prompter",
     featured: true,
   },
@@ -295,7 +296,7 @@ export const education = [
   {
     org: "Gurugram University",
     note: "Gurugram, Haryana",
-    role: "B.Sc. Computer Science (Cyber Security)",
+    role: "B.Tech Computer Science",
     start: "Oct 2022",
     end: "2026",
     summary: "Data structures & algorithms, operating systems, computer networks, databases, theory of computation, network security.",
