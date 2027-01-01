@@ -767,7 +767,8 @@ main {
 .cover-audit,
 .cover-search,
 .cover-exo,
-.cover-prompter {
+.cover-prompter,
+.cover-cache {
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 4.5cqw, 20px);
@@ -1101,6 +1102,81 @@ main {
   background: repeating-linear-gradient(-45deg, transparent 0 9px, var(--line) 9px 10px), var(--bg);
 }
 
+/* cache22: a command log over the hash table's buckets */
+.cover-cache .cache-log {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.cover-cache .cache-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font: 400 12px/1.2 var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  animation: hit-in 0.35s var(--ease) both;
+}
+.cover-cache .cache-log li:not(:last-child) {
+  opacity: 0.55;
+  animation: none;
+}
+.cover-cache .cache-cmd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+}
+.cover-cache .cache-cmd::before {
+  content: "› ";
+  color: var(--accent);
+}
+.cover-cache .cache-reply {
+  flex: none;
+  color: var(--accent);
+}
+.cover-cache li[data-miss="true"] .cache-reply {
+  color: var(--faint);
+}
+.cover-cache li[data-event="true"] .cache-cmd {
+  color: var(--faint);
+  font-style: italic;
+}
+.cover-cache li[data-event="true"] .cache-cmd::before {
+  content: "× ";
+  color: var(--faint);
+}
+.cover-cache .cache-buckets {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: clamp(3px, 1.2cqw, 6px);
+  height: clamp(44px, 16cqw, 70px);
+}
+.cover-cache .bucket {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  transition: border-color 0.25s ease;
+}
+.cover-cache .bucket[data-hot="true"] {
+  border-color: var(--accent);
+}
+.cover-cache .bucket i {
+  height: clamp(5px, 2cqw, 9px);
+  background: var(--line-strong);
+}
+.cover-cache .bucket i[data-mine="true"] {
+  background: var(--fg);
+}
+.cover-cache .bucket i[data-hit="true"] {
+  background: var(--accent);
+}
+
 /* Rust search engine: queries typed into the index, ranked hits back */
 .cover-search .query {
   font: 400 15px/1 var(--mono);
@@ -1431,6 +1507,15 @@ h4.with-badge img {
     font-size: 1.4rem;
   }
 }
+@container (max-width: 400px) {
+  .cover-cache .cover-row:first-child > span:last-child,
+  .cover-cache .cover-row:last-child > span:first-child {
+    display: none;
+  }
+  .cover-cache .cache-log li {
+    font-size: 11px;
+  }
+}
 @container (max-width: 320px) {
   .cover-audit .cover-row:last-child .accent,
   .call-score small {
@@ -1447,7 +1532,8 @@ h4.with-badge img {
   .cover-search .hits li,
   .ledger li:first-child,
   .cover-prompter .script,
-  .cover-prompter .progress {
+  .cover-prompter .progress,
+  .cover-cache .cache-log li {
     animation: none;
   }
   .meter b,

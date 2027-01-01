@@ -495,6 +495,107 @@ function Prompter({ live }: { live: boolean }) {
   );
 }
 
+// cache22: commands hit a hash table in one event loop; a session key expires on its own.
+// Buckets use the same FNV-1a hash as the server (hash.c), over 16 buckets.
+function fnv1a(s: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+const BUCKETS = 16;
+const bucketOf = (key: string) => fnv1a(key) % BUCKETS;
+// Keys already in the table, so the buckets read as a live cache.
+const RESIDENT = Array.from({ length: 22 }, (_, i) => `/cache/page:${i * 7 + 3}`);
+interface Op {
+  cmd?: string;
+  reply?: string;
+  event?: string;
+  key: string;
+  op?: "add" | "del";
+}
+const OPS: Op[] = [
+  { cmd: 'insert /users/alice {"name":"Alice"}', reply: "200 OK", key: "/users/alice", op: "add" },
+  { cmd: "select /users/alice", reply: '200 {"name":"Alice"}', key: "/users/alice" },
+  { cmd: "insert /sessions/8f3a alice", reply: "200 OK", key: "/sessions/8f3a", op: "add" },
+  { cmd: "expire /sessions/8f3a 2", reply: "200 OK", key: "/sessions/8f3a" },
+  { cmd: 'insert /users/bob {"name":"Bob"}', reply: "200 OK", key: "/users/bob", op: "add" },
+  { cmd: "ttl /sessions/8f3a", reply: "200 1", key: "/sessions/8f3a" },
+  { event: "/sessions/8f3a expired", key: "/sessions/8f3a", op: "del" },
+  { cmd: "select /sessions/8f3a", reply: "404 Not found", key: "/sessions/8f3a" },
+  { cmd: "delete /users/bob", reply: "200 OK", key: "/users/bob", op: "del" },
+  { cmd: "delete /users/alice", reply: "200 OK", key: "/users/alice", op: "del" },
+];
+
+// The keys in the table after `step` operations (the script adds and removes the same keys, so it loops).
+function keysAt(step: number) {
+  const keys = new Set(RESIDENT);
+  for (let i = 0; i < step % OPS.length; i++) {
+    const o = OPS[i]!;
+    if (o.op === "add") keys.add(o.key);
+    if (o.op === "del") keys.delete(o.key);
+  }
+  return keys;
+}
+
+function Cache({ live }: { live: boolean }) {
+  // The still cover shows the table mid-script: three lines logged, the session key still alive.
+  const [step, setStep] = useState(6);
+  useEffect(() => {
+    if (!live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setStep((s) => s + 1), 1100);
+    return () => clearInterval(id);
+  }, [live]);
+
+  const at = step % OPS.length;
+  const current = OPS[(at + OPS.length - 1) % OPS.length]!; // the op that just ran
+  const keys = keysAt(step);
+  const chains: string[][] = Array.from({ length: BUCKETS }, () => []);
+  // Keys from the script go first in their bucket, so they're never cut off by the 4-dot limit.
+  for (const k of keys) {
+    const chain = chains[bucketOf(k)]!;
+    if (k.startsWith("/cache/")) chain.push(k);
+    else chain.unshift(k);
+  }
+  const hot = bucketOf(current.key);
+  const log = [4, 3, 2, 1].map((back) => ({ n: step - back, o: OPS[(step - back + OPS.length * 4) % OPS.length]! }));
+
+  return (
+    <div className="cover-cache">
+      <div className="cover-row">
+        <span>cache22 · 127.0.0.1:12049</span>
+        <span>poll() · 1 thread</span>
+      </div>
+      <ol className="cache-log">
+        {log.map(({ n, o }) => (
+          <li key={n} data-event={!!o.event} data-miss={o.reply?.startsWith("404")}>
+            {o.event ? (
+              <span className="cache-cmd">expired {o.key}</span>
+            ) : (
+              <>
+                <span className="cache-cmd">{o.cmd}</span>
+                <span className="cache-reply">{o.reply}</span>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+      <div className="cache-buckets">
+        {chains.map((chain, b) => (
+          <div key={b} className="bucket" data-hot={b === hot}>
+            {chain.slice(0, 4).map((k) => (
+              <i key={k} data-mine={!k.startsWith("/cache/")} data-hit={k === current.key} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="cover-row">
+        <span>~250k reads/s · 1M keys</span>
+        <span className="accent">FNV-1a · lazy + active TTL</span>
+      </div>
+    </div>
+  );
+}
+
 function Video({ src, title }: { src: string; title: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
@@ -561,6 +662,7 @@ export default function Cover({ project }: { project: Pick<Project, "title" | "v
       {project.cover === "channels" && <Audit />}
       {project.cover === "pitch" && <Pitch live={inView} />}
       {project.cover === "prompter" && <Prompter live={inView} />}
+      {project.cover === "buckets" && <Cache live={inView} />}
     </div>
   );
 }

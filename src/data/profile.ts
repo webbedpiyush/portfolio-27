@@ -29,7 +29,7 @@ export const stats = [
   { value: "4", label: "engineers led on a YC-backed squad" },
 ];
 
-export type Cover = "waveform" | "terminal" | "grid" | "channels" | "pitch" | "prompter";
+export type Cover = "waveform" | "terminal" | "grid" | "channels" | "pitch" | "prompter" | "buckets";
 
 export interface Project {
   slug: string;
@@ -60,6 +60,18 @@ export const projects: Project[] = [
     code: "https://github.com/webbedpiyush/promptu",
     post: "https://blog.piyushtiwari.engineer/posts/promptu-invisible-teleprompter/",
     cover: "prompter",
+    featured: true,
+  },
+  {
+    slug: "cache22",
+    title: "cache22",
+    year: "2027",
+    tagline: "An in-memory database in C, measured against Redis",
+    description:
+      "A Redis-style key-value server written from scratch in C, one commit per step, starting from Dr Jonas Birch's \"faster than Redis\" streams. A single-threaded poll() event loop with per-client buffers and backpressure, so pipelined commands batch and a slow reader can't stall anyone. A hand-written FNV-1a hash table made reads 33× faster than the linear baseline at 40,000 keys and keeps them flat up to a million. Key expiry works like Redis: lazy on every lookup, plus a min-heap that sets the poll() timeout, capped per loop turn so a mass expiry can't stall other clients. Benchmarked against Redis 8 with the same load generator: about a tie on a narrow test. 29 end-to-end tests run on Linux and macOS in CI.",
+    stack: ["C", "POSIX sockets", "poll()", "Hash table", "GitHub Actions"],
+    code: "https://github.com/webbedpiyush/cache22",
+    cover: "buckets",
     featured: true,
   },
   {
